@@ -108,6 +108,9 @@
   "iCloudSyncDetail": {
     "message": "在 Safari 设备之间同步规则。"
   },
+  "iCloudSyncPremiumRequired": {
+    "message": "需要高级版，点击以解锁 iCloud 同步。"
+  },
   "exportRules": {
     "message": "导出规则"
   },

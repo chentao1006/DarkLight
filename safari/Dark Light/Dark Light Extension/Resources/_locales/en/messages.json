@@ -108,6 +108,9 @@
   "iCloudSyncDetail": {
     "message": "Sync rules between Safari devices."
   },
+  "iCloudSyncPremiumRequired": {
+    "message": "Premium required. Click to unlock iCloud sync."
+  },
   "exportRules": {
     "message": "Export Rules"
   },

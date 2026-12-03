@@ -10,6 +10,7 @@ const MODE_INHERIT = 'inherit';
 const PREPAINT_SCRIPT_PREFIX = 'dark-light-prepaint-';
 const APTABASE_APP_KEY = 'A-US-3733627961';
 const APTABASE_EVENTS_URL = 'https://us.aptabase.com/api/v0/events';
+const APTABASE_EXTENSION_STARTED_DATE_KEY = 'aptabaseExtensionStartedDate';
 const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`;
 
 const PREPAINT_CSS_BY_MODE = {
@@ -50,6 +51,18 @@ function trackAptabaseEvent(eventName) {
     credentials: 'omit',
     body: JSON.stringify([event])
   }).catch(() => {});
+}
+
+function trackExtensionStartedOncePerDay() {
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  chrome.storage.local.get([APTABASE_EXTENSION_STARTED_DATE_KEY], (result) => {
+    if (chrome.runtime.lastError || result[APTABASE_EXTENSION_STARTED_DATE_KEY] === today) return;
+
+    chrome.storage.local.set({ [APTABASE_EXTENSION_STARTED_DATE_KEY]: today }, () => {
+      if (!chrome.runtime.lastError) trackAptabaseEvent('extension_started');
+    });
+  });
 }
 
 function setBadgeState(tabId, appearance, mode, isSiteRule = false) {
@@ -133,7 +146,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  trackAptabaseEvent('extension_started');
+  trackExtensionStartedOncePerDay();
   setBadgeOff();
   syncPrepaintContentScripts();
 });

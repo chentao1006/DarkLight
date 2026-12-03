@@ -2,6 +2,7 @@ const SETTINGS_KEY = 'darkLightSettings';
 const ENTITLEMENTS_KEY = 'darkLightEntitlements';
 const SETTINGS_VERSION = 2;
 const FREE_RULE_LIMIT = 3;
+const SAFARI_NATIVE_APP_ID = 'com.ct106.darklight.Extension';
 const VALID_DEFAULT_MODES = ['forceDark', 'forceLight', 'followSystem', 'timeBased', 'preserveSite'];
 const PRO_MODES = new Set(['followSystem', 'timeBased', 'preserveSite']);
 const PREMIUM_AUTO_REFRESH_INTERVAL_MS = 2000;
@@ -88,6 +89,9 @@ function bindEntitlementRefreshEvents() {
     }
   });
   window.addEventListener('focus', refreshEntitlements);
+  setInterval(() => {
+    if (!document.hidden) refreshICloudSyncState();
+  }, 1000);
   chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace !== 'local' || !changes[ENTITLEMENTS_KEY]) return;
     entitlements = normalizeEntitlements(changes[ENTITLEMENTS_KEY].newValue);
@@ -284,6 +288,19 @@ function refreshEntitlements() {
   });
 }
 
+function refreshICloudSyncState() {
+  chrome.runtime.sendNativeMessage(SAFARI_NATIVE_APP_ID, { action: 'getProState' }, (response) => {
+    if (chrome.runtime.lastError || response?.ok !== true) return;
+    const enabled = response.iCloudSyncEnabled === true;
+    if (enabled === entitlements.iCloudSyncEnabled) return;
+    entitlements = { ...entitlements, iCloudSyncEnabled: enabled };
+    renderProControls();
+    // Keep the background cache in the same state so it can pull rules now
+    // and push later rule edits through the existing iCloud path.
+    chrome.runtime.sendMessage({ action: 'refreshProState' }, () => {});
+  });
+}
+
 function toggleICloudSync(event) {
   if (requiresProUpgrade()) {
     event.target.checked = false;
@@ -439,14 +456,25 @@ function loadSettings(callback) {
 }
 
 function loadEntitlements(callback) {
-  chrome.runtime.sendMessage({ action: 'refreshProState' }, (response) => {
-    if (chrome.runtime.lastError) {
-      chrome.storage.local.get([ENTITLEMENTS_KEY], (result) => {
-        callback(normalizeEntitlements(result[ENTITLEMENTS_KEY]));
-      });
+  // The native handler owns this device-local preference. Going through the
+  // background page can return its stale chrome.storage cache instead.
+  chrome.runtime.sendNativeMessage(SAFARI_NATIVE_APP_ID, { action: 'getProState' }, (response) => {
+    if (!chrome.runtime.lastError && response?.ok === true) {
+      console.debug('[DarkLight] native iCloud sync state', response.iCloudSyncEnabled);
+      callback(normalizeEntitlements({
+        supportsPro: true,
+        isPro: response.isPro,
+        iCloudSyncEnabled: response.iCloudSyncEnabled
+      }));
       return;
     }
-    callback(normalizeEntitlements(response));
+    chrome.runtime.sendMessage({ action: 'refreshProState' }, (fallback) => {
+      if (chrome.runtime.lastError) {
+        chrome.storage.local.get([ENTITLEMENTS_KEY], (result) => callback(normalizeEntitlements(result[ENTITLEMENTS_KEY])));
+        return;
+      }
+      callback(normalizeEntitlements(fallback));
+    });
   });
 }
 

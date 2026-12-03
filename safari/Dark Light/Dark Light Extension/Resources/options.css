@@ -233,9 +233,70 @@ button.ghost:hover,
 
 .pro-toggle {
   align-items: flex-start;
+  cursor: pointer;
 }
 
-.pro-toggle span {
+.pro-toggle > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.switch-control {
+  order: 2;
+  position: relative;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 24px;
+  margin-top: 1px;
+  border-radius: 999px;
+  background: #d7d2c8;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: background 160ms ease;
+}
+
+.switch-control::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.24);
+  transition: transform 160ms ease;
+}
+
+.pro-toggle > input:checked + .switch-control {
+  background: #0a84ff;
+}
+
+.pro-toggle > input:checked + .switch-control::after {
+  transform: translateX(18px);
+}
+
+.pro-toggle > input:focus-visible + .switch-control {
+  outline: 3px solid rgba(10, 132, 255, 0.35);
+  outline-offset: 2px;
+}
+
+.pro-toggle > input:disabled + .switch-control,
+.pro-toggle > input:disabled ~ .pro-toggle-copy {
+  opacity: 0.5;
+}
+
+.pro-toggle:has(> input:disabled) {
+  cursor: default;
+}
+
+.pro-toggle-copy {
+  order: 1;
   display: grid;
   gap: 3px;
 }

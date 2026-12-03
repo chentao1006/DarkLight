@@ -211,6 +211,10 @@ label,
   background: var(--secondary-btn-hover);
 }
 
+.site-btn + .icloud-sync-panel {
+  margin-top: 12px;
+}
+
 .premium-panel {
   margin-top: 12px;
 }
@@ -271,6 +275,19 @@ label,
 .master-switch-detail {
   color: var(--muted);
   font-size: 12px;
+}
+
+.icloud-sync-panel {
+  padding: 10px 12px;
+}
+
+.cloud-sync-switch {
+  cursor: pointer;
+}
+
+.icloud-sync-panel.is-locked .master-switch-text,
+.icloud-sync-panel.is-locked .switch {
+  opacity: 0.55;
 }
 
 body.is-paused .master-switch-detail.when-on,

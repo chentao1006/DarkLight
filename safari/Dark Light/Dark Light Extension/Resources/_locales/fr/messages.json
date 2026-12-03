@@ -93,6 +93,15 @@
   "activeBannerText": {
     "message": "Mode de la page actuelle"
   },
+  "iCloudSync": {
+    "message": "Synchronisation iCloud"
+  },
+  "iCloudSyncDetail": {
+    "message": "Synchronisez les règles entre vos appareils Safari."
+  },
+  "iCloudSyncPremiumRequired": {
+    "message": "Premium requis. Cliquez pour déverrouiller la synchronisation iCloud."
+  },
   "masterSwitch": {
     "message": "Activer Dark Light"
   },

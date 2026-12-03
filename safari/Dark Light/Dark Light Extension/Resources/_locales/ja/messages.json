@@ -93,6 +93,15 @@
   "activeBannerText": {
     "message": "現在のページのモード"
   },
+  "iCloudSync": {
+    "message": "iCloud同期"
+  },
+  "iCloudSyncDetail": {
+    "message": "Safariデバイス間でルールを同期します。"
+  },
+  "iCloudSyncPremiumRequired": {
+    "message": "iCloud同期にはPremiumが必要です。クリックしてロックを解除してください。"
+  },
   "masterSwitch": {
     "message": "Dark Light を有効にする"
   },

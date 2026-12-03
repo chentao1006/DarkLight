@@ -8,14 +8,81 @@
 import SafariServices
 import os.log
 import StoreKit
+import CoreFoundation
 #if os(macOS)
 import AppKit
+#endif
+
+private let iCloudSyncEnabledChangedNotification = CFNotificationName(
+    "com.ct106.darklight.iCloudSyncEnabledChanged" as CFString
+)
+private let iCloudSyncSetEnabledNotification = CFNotificationName("com.ct106.darklight.iCloudSyncSetEnabled" as CFString)
+private let iCloudSyncSetDisabledNotification = CFNotificationName("com.ct106.darklight.iCloudSyncSetDisabled" as CFString)
+private let iCloudSyncStateRequestDarwinNotification = CFNotificationName("com.ct106.darklight.iCloudSyncStateRequest" as CFString)
+private let iCloudSyncStateEnabledNotification = CFNotificationName("com.ct106.darklight.iCloudSyncStateEnabled" as CFString)
+private let iCloudSyncStateDisabledNotification = CFNotificationName("com.ct106.darklight.iCloudSyncStateDisabled" as CFString)
+
+#if os(macOS)
+private enum ExtensionICloudSyncState {
+    private static let setRequest = Notification.Name("com.ct106.darklight.iCloudSyncSetRequest")
+    private static let stateRequest = Notification.Name("com.ct106.darklight.iCloudSyncStateRequest")
+    private static let stateChanged = Notification.Name("com.ct106.darklight.iCloudSyncStateChanged")
+    private static var value: Bool?
+    private static let observer = DistributedNotificationCenter.default().addObserver(
+        forName: stateChanged,
+        object: nil,
+        queue: .main
+    ) { notification in
+        value = notification.userInfo?["enabled"] as? Bool
+        os_log(.default, "iCloud sync Extension received state: %{public}@", String(describing: value))
+    }
+    private static let darwinObserver: Void = {
+        [iCloudSyncStateEnabledNotification, iCloudSyncStateDisabledNotification].forEach { name in
+            CFNotificationCenterAddObserver(CFNotificationCenterGetDarwinNotifyCenter(), nil, { _, _, name, _, _ in
+                guard let rawName = name?.rawValue as String? else { return }
+                value = rawName == "com.ct106.darklight.iCloudSyncStateEnabled"
+            }, name.rawValue, nil, .deliverImmediately)
+        }
+    }()
+
+    static func currentValue() -> Bool? {
+        _ = observer
+        _ = darwinObserver
+        return value
+    }
+
+    static func requestCurrentValue() {
+        _ = observer
+        _ = darwinObserver
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), iCloudSyncStateRequestDarwinNotification, nil, nil, true)
+        os_log(.default, "iCloud sync Extension requested state")
+        DistributedNotificationCenter.default().post(
+            name: stateRequest,
+            object: nil
+        )
+    }
+
+    static func requestSetValue(_ enabled: Bool) {
+        _ = observer
+        _ = darwinObserver
+        value = enabled
+        os_log(.default, "iCloud sync Extension sent set request: %{public}@", String(enabled))
+        DistributedNotificationCenter.default().post(
+            name: setRequest,
+            object: nil,
+            userInfo: ["enabled": enabled]
+        )
+        CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), enabled ? iCloudSyncSetEnabledNotification : iCloudSyncSetDisabledNotification, nil, nil, true)
+    }
+}
 #endif
 
 class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     private let proProductIdentifier = "darklight.pro"
     private let settingsKey = "darkLightSettings"
     private let iCloudSyncEnabledKey = "darkLightICloudSyncEnabled"
+    private let sharedSettingsSuiteName = "group.com.ct106.darklight"
+    private let sharedPremiumAccessKey = "darkLightPremiumAccess"
     private let interfaceLanguageKey = "darkLightInterfaceLanguage"
     private let interfaceLanguageRevisionKey = "darkLightInterfaceLanguageRevision"
 
@@ -104,6 +171,12 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     private func proStateResponse() async -> [String: Any] {
         let isPro = await hasUnlockedPro()
         let syncEnabled = isICloudSyncEnabled()
+        os_log(
+            .default,
+            "iCloud sync read: %{public}@; bundle: %{public}@",
+            String(syncEnabled),
+            Bundle.main.bundleIdentifier ?? "unknown"
+        )
 
         return [
             "ok": true,
@@ -165,8 +238,33 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         }
 
         let enabled = payload["enabled"] as? Bool ?? false
-        NSUbiquitousKeyValueStore.default.set(enabled, forKey: iCloudSyncEnabledKey)
-        NSUbiquitousKeyValueStore.default.synchronize()
+        #if os(macOS)
+        ExtensionICloudSyncState.requestSetValue(enabled)
+        #else
+        guard writeSharedICloudSyncEnabled(enabled) else {
+            return ["ok": false, "isPro": true, "error": "sharedSettingsWriteFailed"]
+        }
+        #endif
+        os_log(
+            .default,
+            "iCloud sync write: %{public}@; bundle: %{public}@",
+            String(enabled),
+            Bundle.main.bundleIdentifier ?? "unknown"
+        )
+        CFNotificationCenterPostNotification(
+            CFNotificationCenterGetDarwinNotifyCenter(),
+            iCloudSyncEnabledChangedNotification,
+            nil,
+            nil,
+            true
+        )
+        #if os(macOS)
+        DistributedNotificationCenter.default().post(
+            name: Notification.Name("com.ct106.darklight.iCloudSyncEnabledChanged"),
+            object: nil,
+            userInfo: ["enabled": enabled]
+        )
+        #endif
         return [
             "ok": true,
             "isPro": true,
@@ -175,8 +273,41 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
 
     private func isICloudSyncEnabled() -> Bool {
-        NSUbiquitousKeyValueStore.default.synchronize()
-        return NSUbiquitousKeyValueStore.default.bool(forKey: iCloudSyncEnabledKey)
+        #if os(macOS)
+        if let enabled = ExtensionICloudSyncState.currentValue() {
+            return enabled
+        }
+        ExtensionICloudSyncState.requestCurrentValue()
+        #endif
+        sharedSettings.synchronize()
+        if let enabled = sharedSettings.object(forKey: iCloudSyncEnabledKey) as? Bool {
+            return enabled
+        }
+
+        let iCloudStore = NSUbiquitousKeyValueStore.default
+        iCloudStore.synchronize()
+        guard let enabled = iCloudStore.object(forKey: iCloudSyncEnabledKey) as? Bool else {
+            return false
+        }
+        writeSharedICloudSyncEnabled(enabled)
+        iCloudStore.removeObject(forKey: iCloudSyncEnabledKey)
+        iCloudStore.synchronize()
+        return enabled
+    }
+
+    private var sharedSettings: UserDefaults {
+        UserDefaults(suiteName: sharedSettingsSuiteName)!
+    }
+
+    private func readSharedPremiumAccess() -> Bool? {
+        sharedSettings.synchronize()
+        return sharedSettings.object(forKey: sharedPremiumAccessKey) as? Bool
+    }
+
+    @discardableResult
+    private func writeSharedICloudSyncEnabled(_ enabled: Bool) -> Bool {
+        sharedSettings.set(enabled, forKey: iCloudSyncEnabledKey)
+        return sharedSettings.synchronize()
     }
 
     private func openPremiumResponse(context: NSExtensionContext) async -> [String: Any] {
@@ -197,6 +328,9 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
 
     private func hasUnlockedPro() async -> Bool {
+        if let hasAccess = readSharedPremiumAccess() {
+            return hasAccess
+        }
         #if DARK_LIGHT_TEST_PREMIUM
         return true
         #else

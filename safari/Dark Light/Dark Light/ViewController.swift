@@ -768,6 +768,11 @@ struct SetupView: View {
                 showingPremiumDetails = true
             }
         }
+        #if os(macOS)
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            proStore.refreshICloudSyncEnabled()
+        }
+        #endif
         .onChange(of: viewModel.currentLanguage) { language in
             UserDefaults.standard.set(language, forKey: interfaceLanguageDefaultsKey)
             #if os(macOS)
@@ -908,6 +913,9 @@ struct PremiumDetailsView: View {
             }
         }
         .padding(24)
+        .onAppear {
+            proStore.refreshICloudSyncEnabled()
+        }
         #if os(macOS)
         .frame(width: 460, alignment: .leading)
         #else
@@ -920,13 +928,18 @@ struct PremiumDetailsView: View {
 import Cocoa
 
 class ViewController: NSViewController {
-    override func loadView() {
-        // Host SwiftUI directly so the window sizes it on macOS 12 as well.
-        // No temporary WebKit view or nested Auto Layout pass is needed.
+    override func viewDidLoad() {
+        super.viewDidLoad()
+
         let hostingView = NSHostingView(rootView: SetupView())
-        hostingView.frame = NSRect(x: 0, y: 0, width: 640, height: 720)
-        hostingView.autoresizingMask = [.width, .height]
-        view = hostingView
+        hostingView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(hostingView)
+        NSLayoutConstraint.activate([
+            hostingView.topAnchor.constraint(equalTo: view.topAnchor),
+            hostingView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
+            hostingView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
+            hostingView.trailingAnchor.constraint(equalTo: view.trailingAnchor)
+        ])
     }
 }
 #endif

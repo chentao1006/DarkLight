@@ -93,6 +93,15 @@
   "activeBannerText": {
     "message": "현재 페이지 모드"
   },
+  "iCloudSync": {
+    "message": "iCloud 동기화"
+  },
+  "iCloudSyncDetail": {
+    "message": "Safari 기기 간 규칙을 동기화합니다."
+  },
+  "iCloudSyncPremiumRequired": {
+    "message": "iCloud 동기화에는 프리미엄이 필요합니다. 클릭하여 잠금을 해제하세요."
+  },
   "masterSwitch": {
     "message": "Dark Light 사용"
   },

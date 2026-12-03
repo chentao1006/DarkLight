@@ -92,6 +92,19 @@
 
     <button id="openOptions" class="site-btn secondary" data-i18n="manageRules">Manage All Rules</button>
 
+    <section id="iCloudSyncPanel" class="panel icloud-sync-panel">
+        <label class="master-switch cloud-sync-switch" for="iCloudSync">
+            <span class="master-switch-text">
+                <strong id="iCloudSyncTitle" data-i18n="iCloudSync">iCloud Sync</strong>
+                <span id="iCloudSyncDetail" class="master-switch-detail" data-i18n="iCloudSyncDetail">Sync rules between Safari devices.</span>
+            </span>
+            <span class="switch">
+                <input type="checkbox" id="iCloudSync" role="switch" aria-labelledby="iCloudSyncTitle">
+                <span class="switch-track"></span>
+            </span>
+        </label>
+    </section>
+
     <section id="premiumPanel" class="panel premium-panel hidden">
         <strong data-i18n="proTitle">Dark Light Premium</strong>
         <p data-i18n="proStatusLocked">Free version supports up to 3 site rules. Buy Premium in the Dark Light app to unlock unlimited rules, import/export, and iCloud sync.</p>
