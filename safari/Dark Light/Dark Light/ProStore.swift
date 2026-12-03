@@ -157,8 +157,6 @@ final class ProStore: ObservableObject {
             return false
         }
         writeSharedICloudSyncEnabled(enabled)
-        iCloudStore.removeObject(forKey: iCloudSyncEnabledKey)
-        iCloudStore.synchronize()
         return enabled
     }
 
@@ -170,6 +168,10 @@ final class ProStore: ObservableObject {
     private static func writeSharedICloudSyncEnabled(_ enabled: Bool) {
         sharedSettings.set(enabled, forKey: iCloudSyncEnabledKey)
         sharedSettings.synchronize()
+        // iPadOS builds prior to the App Group implementation read this key.
+        let iCloudStore = NSUbiquitousKeyValueStore.default
+        iCloudStore.set(enabled, forKey: iCloudSyncEnabledKey)
+        iCloudStore.synchronize()
         os_log(.default, "iCloud sync app write: %{public}@", String(enabled))
     }
 

@@ -240,6 +240,11 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         let enabled = payload["enabled"] as? Bool ?? false
         #if os(macOS)
         ExtensionICloudSyncState.requestSetValue(enabled)
+        // Persist locally as well as in the legacy KVS key in case the host
+        // app is not running to receive the distributed notification.
+        guard writeSharedICloudSyncEnabled(enabled) else {
+            return ["ok": false, "isPro": true, "error": "sharedSettingsWriteFailed"]
+        }
         #else
         guard writeSharedICloudSyncEnabled(enabled) else {
             return ["ok": false, "isPro": true, "error": "sharedSettingsWriteFailed"]
@@ -290,8 +295,6 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             return false
         }
         writeSharedICloudSyncEnabled(enabled)
-        iCloudStore.removeObject(forKey: iCloudSyncEnabledKey)
-        iCloudStore.synchronize()
         return enabled
     }
 
@@ -307,7 +310,14 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     @discardableResult
     private func writeSharedICloudSyncEnabled(_ enabled: Bool) -> Bool {
         sharedSettings.set(enabled, forKey: iCloudSyncEnabledKey)
-        return sharedSettings.synchronize()
+        let didWriteSharedSettings = sharedSettings.synchronize()
+        // Keep this legacy value while old iOS/iPadOS builds are supported.
+        // Those builds have no App Group channel and read the preference only
+        // from iCloud KVS.
+        let iCloudStore = NSUbiquitousKeyValueStore.default
+        iCloudStore.set(enabled, forKey: iCloudSyncEnabledKey)
+        iCloudStore.synchronize()
+        return didWriteSharedSettings
     }
 
     private func openPremiumResponse(context: NSExtensionContext) async -> [String: Any] {

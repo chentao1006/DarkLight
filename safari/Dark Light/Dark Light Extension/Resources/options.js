@@ -318,7 +318,7 @@ function toggleICloudSync(event) {
   });
 }
 
-function exportRules() {
+async function exportRules() {
   if (requiresProUpgrade()) {
     showProRequired();
     return;
@@ -330,12 +330,34 @@ function exportRules() {
     settings: normalizeSettings(settings)
   };
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const filename = 'dark-light-rules.json';
+
+  // iPadOS Safari cannot navigate an extension page to a blob: URL.  Use the
+  // system share sheet when it supports files, which lets the user save the
+  // JSON to Files, AirDrop it, or send it to another device.
+  const file = typeof File === 'function'
+    ? new File([blob], filename, { type: 'application/json' })
+    : null;
+  if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
+    try {
+      await navigator.share({ files: [file], title: 'Dark Light Rules' });
+      return;
+    } catch (error) {
+      // A cancelled share sheet is not an export failure; do not fall through
+      // to a blob navigation that iPadOS cannot open.
+      if (error?.name === 'AbortError') return;
+    }
+  }
+
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement('a');
   anchor.href = url;
-  anchor.download = 'dark-light-rules.json';
+  anchor.download = filename;
+  anchor.style.display = 'none';
+  document.body.appendChild(anchor);
   anchor.click();
-  URL.revokeObjectURL(url);
+  anchor.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function importRules(event) {

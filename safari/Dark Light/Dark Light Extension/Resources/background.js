@@ -17,6 +17,9 @@ const APTABASE_APP_KEY = 'A-US-3733627961';
 const APTABASE_EVENTS_URL = 'https://us.aptabase.com/api/v0/events';
 const APTABASE_EXTENSION_STARTED_DATE_KEY = 'aptabaseExtensionStartedDate';
 const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`;
+// Only reconcile cloud data once per background-page lifetime.  Repeatedly
+// pulling it during entitlement refreshes can overwrite edits made locally.
+let hasReconciledICloudSettings = false;
 
 const PREPAINT_CSS_BY_MODE = {
   [MODE_FORCE_LIGHT]: 'prepaint-force-light.css',
@@ -266,14 +269,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendNativeMessage({ action: 'setICloudSyncEnabled', enabled: message.enabled === true }, (response) => {
       storeEntitlementsFromNative(response, (entitlements) => {
         if (entitlements.isPro && entitlements.iCloudSyncEnabled) {
-          pullSettingsFromICloud((cloudSettings) => {
-            if (!cloudSettings) {
-              chrome.storage.sync.get([SETTINGS_KEY], (result) => {
-                pushSettingsToICloud(result[SETTINGS_KEY]);
-                sendResponse(entitlements);
-              });
-              return;
-            }
+          // Enabling sync must never make an empty or stale cloud record win
+          // over rules that already exist on this device.
+          reconcileSettingsWithICloud(() => {
+            hasReconciledICloudSettings = true;
             sendResponse(entitlements);
           });
         } else {
@@ -379,8 +378,9 @@ function revokeLegacyFollowSystem() {
 function refreshProStateAndSync(callback) {
   sendNativeMessage({ action: 'getProState' }, (response) => {
     storeEntitlementsFromNative(response, (entitlements) => {
-      if (entitlements.isPro && entitlements.iCloudSyncEnabled) {
-        pullSettingsFromICloud(() => {
+      if (entitlements.isPro && entitlements.iCloudSyncEnabled && !hasReconciledICloudSettings) {
+        reconcileSettingsWithICloud(() => {
+          hasReconciledICloudSettings = true;
           if (typeof callback === 'function') callback(entitlements);
         });
         return;
@@ -388,6 +388,58 @@ function refreshProStateAndSync(callback) {
       if (typeof callback === 'function') callback(entitlements);
     });
   });
+}
+
+function hasSiteRules(settings) {
+  return Array.isArray(settings?.siteRules) && settings.siteRules.length > 0;
+}
+
+// On first connection, merge the two copies.  The old implementation treated
+// the whole cloud object as authoritative, so one device could erase every
+// rule on another.  When the same host exists on both devices, the local edit
+// wins; unrelated rules from both devices are retained.
+function reconcileSettingsWithICloud(callback) {
+  chrome.storage.sync.get([SETTINGS_KEY], (localResult) => {
+    const localSettings = localResult[SETTINGS_KEY];
+    pullSettingsFromICloud((cloudSettings) => {
+      const mergedSettings = mergeSettings(localSettings, cloudSettings);
+      if (!mergedSettings) {
+        callback?.(null);
+        return;
+      }
+
+      const hasChanged = JSON.stringify(mergedSettings) !== JSON.stringify(localSettings);
+      const finish = () => {
+        pushSettingsToICloud(mergedSettings);
+        callback?.(mergedSettings);
+      };
+      if (hasChanged) {
+        chrome.storage.sync.set({ [SETTINGS_KEY]: mergedSettings }, finish);
+      } else {
+        finish();
+      }
+    });
+  });
+}
+
+function mergeSettings(localSettings, cloudSettings) {
+  const local = localSettings && typeof localSettings === 'object' ? localSettings : null;
+  const cloud = cloudSettings && typeof cloudSettings === 'object' ? cloudSettings : null;
+  if (!local && !cloud) return null;
+  if (!local) return cloud;
+  if (!cloud) return local;
+
+  const rules = new Map();
+  const addRules = (settings) => {
+    (Array.isArray(settings.siteRules) ? settings.siteRules : []).forEach((rule) => {
+      if (!rule || typeof rule !== 'object') return;
+      const key = rule.pattern || rule.id;
+      if (key) rules.set(key, rule);
+    });
+  };
+  addRules(cloud);
+  addRules(local);
+  return { ...cloud, ...local, siteRules: [...rules.values()] };
 }
 
 function pullSettingsFromICloud(callback) {
