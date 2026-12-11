@@ -13,6 +13,7 @@ import SwiftUI
 @MainActor
 class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private var statusItem: NSStatusItem?
+    private var mainWindowController: NSWindowController?
     private var appThemeControlWindow: NSWindow?
     private let appThemeControlProStore = ProStore()
     private var launchedAsLoginItem = false
@@ -52,9 +53,8 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             object: NSUbiquitousKeyValueStore.default
         )
         installStatusItem()
-        if launchedAsLoginItem {
-            NSApplication.shared.windows.forEach { $0.orderOut(nil) }
-        } else {
+        if !launchedAsLoginItem {
+            openMainWindow()
             DispatchQueue.main.async { [weak self] in
                 self?.presentAppThemeControlRecommendationIfNeeded()
             }
@@ -152,12 +152,16 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openMainWindow() {
-        NSApplication.shared.setActivationPolicy(.regular)
-        NSApplication.shared.activate(ignoringOtherApps: true)
-        if let window = NSApplication.shared.mainWindow
-            ?? NSApplication.shared.windows.first(where: { $0.contentViewController is ViewController }) {
-            window.makeKeyAndOrderFront(nil)
+        // The storyboard has no initial window: background launches must never
+        // create/show it and then race AppKit to hide it again.
+        if mainWindowController == nil {
+            mainWindowController = NSStoryboard(name: "Main", bundle: nil)
+                .instantiateController(withIdentifier: "MainWindowController") as? NSWindowController
         }
+        NSApplication.shared.setActivationPolicy(.regular)
+        mainWindowController?.showWindow(nil)
+        mainWindowController?.window?.makeKeyAndOrderFront(nil)
+        NSApplication.shared.activate(ignoringOtherApps: true)
     }
 
     func showAppThemeControl() {
