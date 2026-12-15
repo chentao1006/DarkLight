@@ -271,8 +271,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (entitlements.isPro && entitlements.iCloudSyncEnabled) {
           // Enabling sync must never make an empty or stale cloud record win
           // over rules that already exist on this device.
-          reconcileSettingsWithICloud(() => {
-            hasReconciledICloudSettings = true;
+          reconcileSettingsWithICloud((_, didReconcile) => {
+            if (didReconcile) hasReconciledICloudSettings = true;
             sendResponse(entitlements);
           });
         } else {
@@ -379,8 +379,8 @@ function refreshProStateAndSync(callback) {
   sendNativeMessage({ action: 'getProState' }, (response) => {
     storeEntitlementsFromNative(response, (entitlements) => {
       if (entitlements.isPro && entitlements.iCloudSyncEnabled && !hasReconciledICloudSettings) {
-        reconcileSettingsWithICloud(() => {
-          hasReconciledICloudSettings = true;
+        reconcileSettingsWithICloud((_, didReconcile) => {
+          if (didReconcile) hasReconciledICloudSettings = true;
           if (typeof callback === 'function') callback(entitlements);
         });
         return;
@@ -399,25 +399,43 @@ function hasSiteRules(settings) {
 // rule on another.  When the same host exists on both devices, the local edit
 // wins; unrelated rules from both devices are retained.
 function reconcileSettingsWithICloud(callback) {
-  chrome.storage.sync.get([SETTINGS_KEY], (localResult) => {
-    const localSettings = localResult[SETTINGS_KEY];
-    pullSettingsFromICloud((cloudSettings) => {
+  pullSettingsFromICloud((cloudSettings, didRead) => {
+    if (!didRead) {
+      // A transport error is not an empty cloud snapshot.
+      callback?.(null, false);
+      return;
+    }
+    // Read the local copy after the native reply so edits made while waiting
+    // participate in reconciliation.
+    chrome.storage.sync.get([SETTINGS_KEY], (localResult) => {
+      if (chrome.runtime.lastError) {
+        callback?.(null, false);
+        return;
+      }
+      const localSettings = localResult[SETTINGS_KEY];
       const mergedSettings = mergeSettings(localSettings, cloudSettings);
       if (!mergedSettings) {
-        callback?.(null);
+        callback?.(null, true);
         return;
       }
 
-      const hasChanged = JSON.stringify(mergedSettings) !== JSON.stringify(localSettings);
-      const finish = () => {
-        pushSettingsToICloud(mergedSettings);
-        callback?.(mergedSettings);
-      };
-      if (hasChanged) {
-        chrome.storage.sync.set({ [SETTINGS_KEY]: mergedSettings }, finish);
-      } else {
-        finish();
+      if (JSON.stringify(mergedSettings) !== JSON.stringify(localSettings)) {
+        // The settings-change listener forwards this final snapshot to iCloud.
+        chrome.storage.sync.set({ [SETTINGS_KEY]: mergedSettings }, () => {
+          if (chrome.runtime.lastError) {
+            callback?.(null, false);
+            return;
+          }
+          callback?.(mergedSettings, true);
+        });
+        return;
       }
+
+      // No local change event will fire when the local rules already win.
+      if (JSON.stringify(mergedSettings) !== JSON.stringify(cloudSettings)) {
+        pushSettingsToICloud(mergedSettings);
+      }
+      callback?.(mergedSettings, true);
     });
   });
 }
@@ -444,13 +462,15 @@ function mergeSettings(localSettings, cloudSettings) {
 
 function pullSettingsFromICloud(callback) {
   sendNativeMessage({ action: 'getCloudSettings' }, (response) => {
-    if (response?.ok && response.settings && typeof response.settings === 'object') {
-      chrome.storage.sync.set({ [SETTINGS_KEY]: response.settings }, () => {
-        if (typeof callback === 'function') callback(response.settings);
-      });
+    const settings = response?.settings;
+    const valid = settings === null ||
+      (settings && typeof settings === 'object' && !Array.isArray(settings));
+    if (response?.ok !== true || !valid) {
+      callback?.(null, false);
       return;
     }
-    if (typeof callback === 'function') callback(null);
+    // Never expose the raw cloud snapshot as local settings.
+    callback?.(settings, true);
   });
 }
 
