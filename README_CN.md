@@ -21,6 +21,7 @@
 
 * **网页外观规则：** 为全局或单个网站设置跟随系统、维持网站设计、强制深色或强制浅色。
 * **网页快速控制：** 在弹出窗口中立即修改当前网站，或在规则页统一管理全部网站规则。
+* **跨浏览器迁移规则** 在“管理全部规则”中导出 `dark-light-rules.json`，再到 Chrome、Firefox 或 Safari 导入。默认只添加新域名，也可同时更新同域名规则。只有选择全部替换才会覆盖默认模式和深色时段。Safari 需高级版。
 * **应用主题控制（macOS，实验性功能）：** 为没有自动适配深浅色主题的选定 Mac 应用设置显示主题：跟随系统、固定深色、固定浅色，或按时间自动切换。
 * **原生 Safari App：** `safari/` 内的 macOS 宿主 App 提供 Safari Web Extension 设置和实验性的应用主题控制。
 * **从设计上保护隐私：** 工具栏角标显示当前网页模式；设置和显示处理始终留在本地设备。
@@ -66,7 +67,7 @@
 2. 打开 Chrome，进入 `chrome://extensions/`。
 3. 开启 **开发者模式**。
 4. 点击 **加载已解压的扩展程序**。
-5. 选择本项目中的 `extension` 目录。
+5. 选择本项目中的 `chromium` 目录。
 
 ### Safari App（Xcode）
 
@@ -87,7 +88,7 @@
 
 暗光使用 `chrome.storage.sync` 保存网页设置 `darkLightSettings`；macOS 宿主 App 会在本地 `UserDefaults` 中保存选定应用的规则和时间表。
 
-强制深色由内置的 `darkreader` 包提供能力，代码位于 `extension/vendor/darkreader/`，许可证为 MIT。
+强制深色由内置的 `darkreader` 包提供能力，代码位于 `chromium/vendor/darkreader/`，许可证为 MIT。
 
 当前配置结构：
 

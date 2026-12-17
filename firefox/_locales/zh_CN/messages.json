@@ -99,5 +99,26 @@
   },
   "masterSwitchOffDetail": {
     "message": "已暂停，所有网页保持原样"
+  },
+  "importRules": {
+    "message": "导入规则"
+  },
+  "exportRules": {
+    "message": "导出规则"
+  },
+  "importSummary": {
+    "message": "文件中有 {count} 条规则，其中 {matches} 条与已有域名相同。"
+  },
+  "importKeep": {
+    "message": "仅添加新域名，保留已有规则"
+  },
+  "importUpdate": {
+    "message": "添加新域名，同域名使用导入的规则"
+  },
+  "importReplace": {
+    "message": "全部替换，包括网站规则、默认模式和深色时段"
+  },
+  "importSaveFailed": {
+    "message": "导入保存失败，请检查同步存储空间。"
   }
 }

@@ -3,7 +3,7 @@ html:not([data-dl-ready])::before {
   position: fixed;
   inset: 0;
   z-index: 2147483647;
-  /* This is the only stylesheet guaranteed to exist on a brand-new page.
+  /* Only time-based mode needs this overlay while resolving the clock.
      Keep it non-blocking; the system-aware rules below establish the initial
      canvas until the resolved mode has installed its own layer. */
   background: #ffffff !important;

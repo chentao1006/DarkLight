@@ -88,6 +88,27 @@
   "activeBannerText": {
     "message": "Current page mode"
   },
+  "importRules": {
+    "message": "Import Rules"
+  },
+  "exportRules": {
+    "message": "Export Rules"
+  },
+  "importSummary": {
+    "message": "{count} rules in the file. {matches} match existing domains."
+  },
+  "importKeep": {
+    "message": "Add new domains only. Keep existing rules."
+  },
+  "importUpdate": {
+    "message": "Add new domains and update matching rules."
+  },
+  "importReplace": {
+    "message": "Replace all rules, the default mode and the dark time range."
+  },
+  "importSaveFailed": {
+    "message": "Could not save the import. Check available sync storage."
+  },
   "importFailed": {
     "message": "Import failed. Please choose a valid Dark Light JSON file."
   },

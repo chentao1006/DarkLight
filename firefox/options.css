@@ -97,7 +97,14 @@ p {
   gap: 10px;
 }
 
+.rule-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .section-header {
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-bottom: 14px;
 }
@@ -342,3 +349,27 @@ button.ghost:hover,
 .lang-switcher:hover {
   background-color: var(--bg);
 }
+
+#importDialog {
+  width: min(420px, 82vw);
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+#importDialog::backdrop { background: rgb(0 0 0 / 45%); }
+#importSummary { color: var(--muted); }
+#importDialog label {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  padding: 8px 0;
+  font-weight: 500;
+  line-height: 1.5;
+  cursor: pointer;
+}
+
+#importDialog input { accent-color: var(--accent); }
+.import-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }

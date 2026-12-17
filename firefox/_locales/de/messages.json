@@ -96,5 +96,29 @@
   },
   "masterSwitchOffDetail": {
     "message": "Pausiert. Alle Websites behalten ihr ursprüngliches Aussehen"
+  },
+  "importRules": {
+    "message": "Regeln importieren"
+  },
+  "exportRules": {
+    "message": "Regeln exportieren"
+  },
+  "importSummary": {
+    "message": "{count} Regeln in der Datei. {matches} Domains sind bereits vorhanden."
+  },
+  "importKeep": {
+    "message": "Nur neue Domains hinzufügen. Bestehende Regeln behalten."
+  },
+  "importUpdate": {
+    "message": "Neue Domains hinzufügen und übereinstimmende Regeln aktualisieren."
+  },
+  "importReplace": {
+    "message": "Alle Regeln, den Standardmodus und die Zeiten für den Dunkelmodus ersetzen."
+  },
+  "importSaveFailed": {
+    "message": "Speichern fehlgeschlagen. Bitte prüfe den verfügbaren Synchronisierungsspeicher."
+  },
+  "importFailed": {
+    "message": "Bitte eine gültige Dark Light JSON-Datei auswählen."
   }
 }

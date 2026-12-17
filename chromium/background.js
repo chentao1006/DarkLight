@@ -16,7 +16,7 @@ const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor
 const PREPAINT_CSS_BY_MODE = {
   [MODE_FORCE_LIGHT]: 'prepaint-force-light.css',
   [MODE_FORCE_DARK]: 'prepaint-force-dark.css',
-  [MODE_PRESERVE_SITE]: 'prepaint-preserve.css',
+  [MODE_TIME_BASED]: 'prepaint-fallback.css',
   [MODE_FOLLOW_SYSTEM]: 'prepaint-follow-system.css'
 };
 
@@ -171,6 +171,17 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'getPageHostname') {
+    let hostname = '';
+    try {
+      hostname = new URL(sender.tab?.url).hostname;
+    } catch {
+      // A tab without a visible URL cannot supply a page policy.
+    }
+    sendResponse(hostname);
+    return;
+  }
+
   if (message.action === 'getInterfaceLanguage') {
     chrome.storage.local.get(['userLanguage', 'hostInterfaceLanguageRevision'], (result) => {
       sendResponse({
@@ -194,6 +205,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'setBadgeState') {
+    if (sender.frameId > 0) return;
     const tabId = message.tabId ?? sender.tab?.id;
     if (typeof tabId === 'number') {
       loadExtensionEnabled((enabled) => {
@@ -312,7 +324,7 @@ function buildPrepaintContentScripts(settings) {
       matches: ['<all_urls>'],
       css: [defaultCss],
       runAt: 'document_start',
-      allFrames: true,
+      allFrames: false,
       persistAcrossSessions: true
     };
 
@@ -338,7 +350,7 @@ function buildPrepaintContentScripts(settings) {
         matches,
         css: [PREPAINT_CSS_BY_MODE[rule.mode]],
         runAt: 'document_start',
-        allFrames: true,
+        allFrames: false,
         persistAcrossSessions: true
       };
 

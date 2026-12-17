@@ -96,5 +96,29 @@
   },
   "masterSwitchOffDetail": {
     "message": "En pause. Tous les sites gardent leur apparence d’origine"
+  },
+  "importRules": {
+    "message": "Importer les règles"
+  },
+  "exportRules": {
+    "message": "Exporter les règles"
+  },
+  "importSummary": {
+    "message": "{count} règles dans le fichier. {matches} domaines existent déjà."
+  },
+  "importKeep": {
+    "message": "Ajouter uniquement les nouveaux domaines."
+  },
+  "importUpdate": {
+    "message": "Ajouter les nouveaux domaines et actualiser les règles correspondantes."
+  },
+  "importReplace": {
+    "message": "Remplacer toutes les règles, le mode par défaut et les horaires du mode sombre."
+  },
+  "importSaveFailed": {
+    "message": "Échec de l’enregistrement. Vérifiez l’espace de synchronisation disponible."
+  },
+  "importFailed": {
+    "message": "Sélectionnez un fichier JSON Dark Light valide."
   }
 }

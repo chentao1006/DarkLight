@@ -49,7 +49,12 @@
         <section class="section">
             <div class="section-header">
                 <h2 data-i18n="siteRules">Site Rules</h2>
-                <button id="addRule" data-i18n="addRule">Add Rule</button>
+                <div class="rule-tools">
+                    <button id="importRules" class="ghost" data-i18n="importRules">Import Rules</button>
+                    <input id="importFile" type="file" accept="application/json,.json" hidden>
+                    <button id="exportRules" class="ghost" data-i18n="exportRules">Export Rules</button>
+                    <button id="addRule" data-i18n="addRule">Add Rule</button>
+                </div>
             </div>
 
             <div class="rule-form hidden" id="ruleForm">
@@ -72,6 +77,20 @@
             <div id="ruleList" class="rule-list"></div>
         </section>
     </main>
+
+    <dialog id="importDialog" aria-labelledby="importTitle">
+        <form method="dialog">
+            <h2 id="importTitle" data-i18n="importRules">Import Rules</h2>
+            <p id="importSummary"></p>
+            <label><input type="radio" name="strategy" value="keep" checked><span data-i18n="importKeep">Add new sites only</span></label>
+            <label><input type="radio" name="strategy" value="update"><span data-i18n="importUpdate">Add new sites and update matching sites</span></label>
+            <label><input type="radio" name="strategy" value="replace"><span data-i18n="importReplace">Replace all rules, default mode and dark hours</span></label>
+            <div class="import-actions">
+                <button value="cancel" class="ghost" data-i18n="cancel">Cancel</button>
+                <button value="import" data-i18n="importRules">Import Rules</button>
+            </div>
+        </form>
+    </dialog>
 
     <script src="i18n.js"></script>
     <script src="options.js"></script>

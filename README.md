@@ -21,6 +21,7 @@ Dark Light is a lightweight browser extension that lets you choose how each webs
 
 * **Website appearance rules:** Choose a global default or set Follow System, Preserve Site Design, Force Dark, or Force Light for each website.
 * **Quick web controls:** Change the current website in seconds, or manage all website rules from one place.
+* **Transfer rules between browsers** — Export `dark-light-rules.json` from the rules page and import it in Chrome, Firefox or Safari. By default, only new domains are added. You can also update matching rules or replace everything, including the default mode and dark hours. Safari requires Premium.
 * **App Theme Control (macOS, experimental):** Give selected Mac apps without automatic light and dark themes a display theme: follow the system, force dark or light, or switch automatically by time.
 * **Native Safari app:** The macOS host app includes Safari Web Extension setup and experimental App Theme Control under `safari/`.
 * **Private by design:** The toolbar badge shows web mode at a glance; settings and display processing remain local to your device.
@@ -66,7 +67,7 @@ Dark Light is a lightweight browser extension that lets you choose how each webs
 2. Open Chrome and go to `chrome://extensions/`.
 3. Enable **Developer mode**.
 4. Click **Load unpacked**.
-5. Select the `extension` directory.
+5. Select the `chromium` directory.
 
 ### Safari App (Xcode)
 
@@ -87,7 +88,7 @@ The userscript distribution is no longer maintained.
 
 Dark Light stores website settings in `chrome.storage.sync` under `darkLightSettings`. The macOS host app stores selected app rules and schedules locally in `UserDefaults`.
 
-Force Dark is powered by the vendored `darkreader` package (`extension/vendor/darkreader/`), which is MIT licensed.
+Force Dark is powered by the vendored `darkreader` package (`chromium/vendor/darkreader/`), which is MIT licensed.
 
 The current schema is:
 

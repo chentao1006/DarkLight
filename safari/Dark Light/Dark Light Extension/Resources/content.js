@@ -17,7 +17,7 @@ window.__darkLightContentScriptLoaded = true;
 // Exposed on the global object (matching this file's pre-IIFE behaviour as
 // a plain top-level script, where these were already global bindings) in
 // case a test harness ever drives this file directly, mirroring
-// extension/content.js.
+// chromium/content.js.
 globalThis.applyResolvedSettings = applyResolvedSettings;
 globalThis.resolveEffectiveAppearance = resolveEffectiveAppearance;
 
@@ -77,6 +77,16 @@ const NATIVE_THEME_ADAPTERS = [
 let currentSettings = null;
 // Master switch from the popup. When off, every page is left untouched.
 let extensionEnabled = true;
+// Never start a child renderer while the containing page's policy is unknown.
+let pageHostname = window === window.top ? window.location.hostname : null;
+let pendingSettings = null;
+if (pageHostname === null) {
+  chrome.runtime.sendMessage({ action: 'getPageHostname' }, (hostname) => {
+    pageHostname = chrome.runtime.lastError ? '' : hostname || '';
+    if (pendingSettings) applyResolvedSettings(pendingSettings);
+    pendingSettings = null;
+  });
+}
 let currentEntitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
 let activeAppearance = null;
 let themeObserver = null;
@@ -140,11 +150,23 @@ chrome.runtime.onMessage.addListener((message) => {
 
 let lastAppliedState = null;
 
+function shouldSkipFrameAppearance(settings) {
+  if (!extensionEnabled) return true;
+  if (window === window.top) return false;
+  if (!pageHostname) return true;
+  const rule = resolveRule(pageHostname, settings);
+  return (rule && rule.mode !== MODE_INHERIT ? rule.mode : settings.defaultMode) === MODE_PRESERVE_SITE;
+}
+
 function applyResolvedSettings(settings) {
+  if (pageHostname === null) {
+    pendingSettings = settings;
+    return;
+  }
   const normalized = normalizeSettings(settings);
   const hostname = window.location.hostname;
   const rule = resolveRule(hostname, normalized);
-  const configuredMode = !extensionEnabled ? MODE_PRESERVE_SITE : rule && rule.mode !== MODE_INHERIT ? rule.mode : normalized.defaultMode;
+  const configuredMode = shouldSkipFrameAppearance(normalized) ? MODE_PRESERVE_SITE : rule && rule.mode !== MODE_INHERIT ? rule.mode : normalized.defaultMode;
   const effectiveAppearance = resolveEffectiveAppearance(configuredMode, normalized);
   currentSettings = normalized;
   scheduleTimeBasedRefresh(configuredMode, normalized);
@@ -168,7 +190,7 @@ function applyResolvedSettings(settings) {
   lastAppliedState = stateString;
 
   const runId = ++appearanceRunId;
-  cleanupAppearanceOverrides();
+  if (activeAppearance !== null || configuredMode !== MODE_PRESERVE_SITE) cleanupAppearanceOverrides();
   syncNativeTheme(configuredMode === MODE_PRESERVE_SITE ? null : effectiveAppearance);
   if (configuredMode === MODE_PRESERVE_SITE) {
     activeAppearance = null;

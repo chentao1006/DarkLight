@@ -110,5 +110,29 @@
   },
   "masterSwitchOffDetail": {
     "message": "一時停止中。すべてのページが元の表示のままになります"
+  },
+  "importRules": {
+    "message": "ルールをインポート"
+  },
+  "exportRules": {
+    "message": "ルールをエクスポート"
+  },
+  "importSummary": {
+    "message": "ファイル内の {count} 件中、{matches} 件が既存のドメインと一致します。"
+  },
+  "importKeep": {
+    "message": "新しいドメインのみ追加し、既存のルールを保持"
+  },
+  "importUpdate": {
+    "message": "新しいドメインを追加し、一致するルールを更新"
+  },
+  "importReplace": {
+    "message": "全ルール、デフォルトモード、ダーク時間帯を置き換える"
+  },
+  "importSaveFailed": {
+    "message": "保存できませんでした。同期ストレージの空き容量を確認してください。"
+  },
+  "importFailed": {
+    "message": "有効な Dark Light JSON ファイルを選択してください。"
   }
 }

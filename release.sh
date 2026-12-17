@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT_DIR"
 
-MANIFEST_PATH="extension/manifest.json"
+MANIFEST_PATH="chromium/manifest.json"
 SAFARI_EXTENSION_MANIFEST_PATH="safari/Dark Light/Dark Light Extension/Resources/manifest.json"
 XCODEPROJ_PATH="safari/Dark Light/Dark Light.xcodeproj/project.pbxproj"
 
@@ -71,12 +71,12 @@ rm -f dist/*.zip dist/*.xpi
 ZIP_NAME="dist/dark-light-chrome-v$NEW_VERSION.zip"
 echo "Packaging Chrome extension to $ZIP_NAME..."
 rm -f "$ZIP_NAME"
-cd extension
+cd chromium
 zip -r "../$ZIP_NAME" . -x "*/.*" -x ".*" > /dev/null
 cd ..
 echo "Chrome extension packaged successfully."
 
-# Package Firefox extension (standalone source tree, may diverge from extension/)
+# Package Firefox extension (standalone source tree, may diverge from chromium/)
 FIREFOX_ZIP_NAME="dist/dark-light-firefox-v$NEW_VERSION.xpi"
 echo "Packaging Firefox extension to $FIREFOX_ZIP_NAME..."
 rm -f "$FIREFOX_ZIP_NAME"

@@ -110,5 +110,29 @@
   },
   "masterSwitchOffDetail": {
     "message": "En pausa. Todas las webs mantienen su aspecto original"
+  },
+  "importRules": {
+    "message": "Importar reglas"
+  },
+  "exportRules": {
+    "message": "Exportar reglas"
+  },
+  "importSummary": {
+    "message": "El archivo contiene {count} reglas. Coinciden {matches} dominios."
+  },
+  "importKeep": {
+    "message": "Añadir solo dominios nuevos y conservar las reglas actuales."
+  },
+  "importUpdate": {
+    "message": "Añadir dominios nuevos y actualizar las reglas coincidentes."
+  },
+  "importReplace": {
+    "message": "Reemplazar todas las reglas, el modo predeterminado y el horario oscuro."
+  },
+  "importSaveFailed": {
+    "message": "No se pudo guardar la importación. Comprueba el espacio de sincronización."
+  },
+  "importFailed": {
+    "message": "Selecciona un archivo JSON válido de Dark Light."
   }
 }

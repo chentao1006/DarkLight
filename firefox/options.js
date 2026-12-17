@@ -28,6 +28,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 });
 
 function bindEvents() {
+  const importFile = document.getElementById('importFile');
+  document.getElementById('importRules').addEventListener('click', () => importFile.click());
+  importFile.addEventListener('change', importRules);
+  document.getElementById('exportRules').addEventListener('click', exportRules);
+
   document.getElementById('defaultMode').addEventListener('change', (event) => {
     settings.defaultMode = event.target.value;
     saveSettings(settings, render);
@@ -224,6 +229,111 @@ function localize() {
   const appName = I18n.getMessage('appName') || 'Dark Light';
   const manageRules = I18n.getMessage('manageRules') || 'Options';
   document.title = `${appName} - ${manageRules}`;
+}
+
+function exportRules() {
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    app: 'Dark Light',
+    settings: normalizeSettings(settings)
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'dark-light-rules.json';
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function parseRuleBackup(text) {
+  const payload = JSON.parse(text);
+  const data = payload.settings ?? payload;
+  if ((payload.app !== undefined && payload.app !== 'Dark Light') ||
+      data.version !== SETTINGS_VERSION || !allowedDefaultModes().includes(data.defaultMode) ||
+      !Array.isArray(data.siteRules) || !normalizeTime(data.darkTimeStart) || !normalizeTime(data.darkTimeEnd)) {
+    throw new Error('Invalid backup');
+  }
+
+  const patterns = new Set();
+  const ids = new Set();
+  for (const rule of data.siteRules) {
+    const pattern = normalizePattern(rule.pattern);
+    if (!pattern || /[\s*?#@\\]/.test(pattern) || patterns.has(pattern) ||
+        !allowedRuleModes().includes(rule.mode) ||
+        typeof rule.enabled !== 'boolean' || typeof rule.matchSubdomains !== 'boolean' ||
+        typeof rule.id !== 'string' || !rule.id || ids.has(rule.id)) {
+      throw new Error('Invalid or duplicate rule');
+    }
+    new URL('https://' + pattern);
+    patterns.add(pattern);
+    ids.add(rule.id);
+  }
+  return normalizeSettings(data);
+}
+
+function chooseImportStrategy(imported) {
+  const dialog = document.getElementById('importDialog');
+  const form = dialog.querySelector('form');
+  const existing = new Set(settings.siteRules.map(rule => rule.pattern));
+  const matches = imported.siteRules.filter(rule => existing.has(rule.pattern)).length;
+  document.getElementById('importSummary').textContent = I18n.getMessage('importSummary')
+    .replace('{count}', imported.siteRules.length).replace('{matches}', matches);
+  form.reset();
+  dialog.returnValue = '';
+  return new Promise(resolve => {
+    dialog.addEventListener('close', () => {
+      resolve(dialog.returnValue === 'import' ? form.elements.strategy.value : null);
+    }, { once: true });
+    dialog.showModal();
+  });
+}
+
+function mergeRuleBackup(current, imported, strategy) {
+  if (strategy === 'replace') return imported;
+  const incoming = new Map(imported.siteRules.map(rule => [rule.pattern, rule]));
+  const ids = new Set(current.siteRules.map(rule => rule.id));
+  const siteRules = current.siteRules.map(rule => {
+    const match = incoming.get(rule.pattern);
+    incoming.delete(rule.pattern);
+    return match && strategy === 'update' ? { ...match, id: rule.id } : rule;
+  });
+  for (const rule of incoming.values()) {
+    let id = rule.id;
+    while (ids.has(id)) id = createId();
+    ids.add(id);
+    siteRules.push({ ...rule, id });
+  }
+  return { ...current, siteRules };
+}
+
+async function importRules(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = '';
+  let imported;
+  try {
+    imported = parseRuleBackup(await file.text());
+  } catch {
+    alert(I18n.getMessage('importFailed'));
+    return;
+  }
+  const strategy = await chooseImportStrategy(imported);
+  if (!strategy) return;
+  imported = mergeRuleBackup(settings, imported, strategy);
+
+  // Keep the current settings usable if sync storage rejects the backup.
+  chrome.storage.sync.set({ [SETTINGS_KEY]: imported }, () => {
+    if (chrome.runtime.lastError) {
+      alert(I18n.getMessage('importSaveFailed'));
+      return;
+    }
+    settings = imported;
+    closeRuleForm();
+    render();
+  });
 }
 
 function loadSettings(callback) {
