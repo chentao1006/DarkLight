@@ -546,6 +546,11 @@
 <link rel="canonical" href="https://darklight.ct106.com/zh-hans/">
 <link rel="alternate" hreflang="en" href="https://darklight.ct106.com/">
 <link rel="alternate" hreflang="zh-Hans" href="https://darklight.ct106.com/zh-hans/">
+<link rel="alternate" hreflang="de" href="https://darklight.ct106.com/de/">
+<link rel="alternate" hreflang="fr" href="https://darklight.ct106.com/fr/">
+<link rel="alternate" hreflang="es" href="https://darklight.ct106.com/es/">
+<link rel="alternate" hreflang="ja" href="https://darklight.ct106.com/ja/">
+<link rel="alternate" hreflang="ko" href="https://darklight.ct106.com/ko/">
 <link rel="alternate" hreflang="x-default" href="https://darklight.ct106.com/">
 <meta name="description" content="可为每个网站选择跟随系统、维持网站设计、强制深色或强制浅色。macOS 上的应用主题控制作为实验性功能，面向没有自动适配深浅色主题的应用。">
 <meta property="og:title" content="暗光 - 网页与应用外观控制">
@@ -554,6 +559,13 @@
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:title" content="暗光 - 网页与应用外观控制">
 <meta name="twitter:description" content="可为每个网站选择跟随系统、维持网站设计、强制深色或强制浅色。macOS 上的应用主题控制作为实验性功能，面向没有自动适配深浅色主题的应用。">
+
+<script>
+document.addEventListener('click', event => {
+    const link = event.target.closest?.('a[data-home-locale]');
+    if (link) { try { localStorage.setItem('homepage-language', link.dataset.homeLocale); } catch (_) {} }
+});
+</script>
 </head>
 
 <body>
@@ -568,7 +580,7 @@
       <a href="#install" style="color: var(--primary);" data-i18n="nav_get_extension">获取暗光</a>
 
       <a href="/guides/zh-hans/" id="guideNav" class="guide-nav" data-i18n="nav_guides">使用指南</a>
-      <details class="locale-menu"><summary aria-label="选择语言">中文</summary><div class="locale-options"><a href="/" lang="en" hreflang="en">English</a><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a></div></details>
+      <details class="locale-menu"><summary aria-label="选择语言">中文</summary><div class="locale-options"><a href="/en/" data-home-locale="en" lang="en" hreflang="en">English</a><a href="/zh-hans/" data-home-locale="zh" lang="zh-Hans" hreflang="zh-Hans" aria-current="page">中文</a><a href="/de/" data-home-locale="de" lang="de" hreflang="de">Deutsch</a><a href="/fr/" data-home-locale="fr" lang="fr" hreflang="fr">Français</a><a href="/es/" data-home-locale="es" lang="es" hreflang="es">Español</a><a href="/ja/" data-home-locale="ja" lang="ja" hreflang="ja">日本語</a><a href="/ko/" data-home-locale="ko" lang="ko" hreflang="ko">한국어</a></div></details>
     </nav>
   </header>
 
