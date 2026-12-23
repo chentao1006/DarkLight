@@ -86,16 +86,30 @@ cd "$ROOT_DIR"
 echo "Firefox extension packaged successfully."
 
 # Archive the production app and Safari extension without test.sh's premium override.
-ARCHIVE_DIR="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)"
-ARCHIVE_PATH="$ARCHIVE_DIR/Dark Light v$NEW_VERSION ($NEXT_BUILD_NUMBER).xcarchive"
-mkdir -p "$ARCHIVE_DIR"
-echo "Archiving Mac App Store build to $ARCHIVE_PATH..."
-xcodebuild -project "${XCODEPROJ_PATH%/*}" -scheme "Dark Light" \
-    -configuration Release -destination "generic/platform=macOS" \
-    -archivePath "$ARCHIVE_PATH" \
-    -allowProvisioningUpdates archive
+SCHEME="Dark Light"
+ARCHIVE_MARKER="$(mktemp)"
+trap 'rm -f "$ARCHIVE_MARKER"' EXIT
+# Let Xcode name and place the archives. iOS covers both iPhone and iPad.
+for PLATFORM in macOS iOS; do
+    echo "Archiving $PLATFORM App Store build..."
+    xcodebuild -project "${XCODEPROJ_PATH%/*}" -scheme "$SCHEME" \
+        -configuration Release -destination "generic/platform=$PLATFORM" \
+        -allowProvisioningUpdates archive
+done
 
-open -a Xcode "$ARCHIVE_PATH"
+# Open only this release's archives in Organizer.
+ARCHIVES=()
+for INFO in "$HOME/Library/Developer/Xcode/Archives"/*/*.xcarchive/Info.plist; do
+    [[ "$INFO" -nt "$ARCHIVE_MARKER" ]] || continue
+    [[ "$(plutil -extract SchemeName raw "$INFO")" == "$SCHEME" ]] || continue
+    [[ "$(plutil -extract ApplicationProperties.CFBundleVersion raw "$INFO")" == "$NEXT_BUILD_NUMBER" ]] || continue
+    ARCHIVES+=("${INFO%/Info.plist}")
+done
+if [[ ${#ARCHIVES[@]} -ne 2 ]]; then
+    echo "Could not locate both archives in Xcode Archives." >&2
+    exit 1
+fi
+open -a Xcode "${ARCHIVES[@]}"
 
 # Git commit and push
 echo "Committing to git..."
