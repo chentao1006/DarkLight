@@ -13,8 +13,8 @@ const MODE_PRESERVE_SITE = 'preserveSite';
 const MODE_INHERIT = 'inherit';
 const PREPAINT_SCRIPT_PREFIX = 'dark-light-prepaint-';
 const FREE_RULE_LIMIT = 3;
-const APTABASE_APP_KEY = 'A-US-3733627961';
-const APTABASE_EVENTS_URL = 'https://us.aptabase.com/api/v0/events';
+const APTABASE_APP_KEY = 'A-SH-bbdd4c14987492eff040d704134d6906';
+const APTABASE_EVENTS_URL = 'https://appstats.ct106.cc/api/v0/events';
 const APTABASE_EXTENSION_STARTED_DATE_KEY = 'aptabaseExtensionStartedDate';
 const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`;
 // Only reconcile cloud data once per background-page lifetime.  Repeatedly

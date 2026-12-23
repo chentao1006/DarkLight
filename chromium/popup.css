@@ -1,5 +1,6 @@
 :root {
-  color-scheme: light dark;
+  /* The media query selects the palette. Prevent automatic recoloring. */
+  color-scheme: only light;
   --bg: #f4f1ea;
   --panel: #ffffff;
   --text: #1f2328;
@@ -17,6 +18,7 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
+    color-scheme: only dark;
     --bg: #161a1d;
     --panel: #22272b;
     --text: #e6edf3;

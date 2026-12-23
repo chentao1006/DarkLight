@@ -10,8 +10,8 @@ import Foundation
 final class AptabaseAnalytics {
     static let shared = AptabaseAnalytics()
 
-    private static let appKey = "A-US-3733627961"
-    private static let eventsURL = URL(string: "https://us.aptabase.com/api/v0/events")!
+    private static let appKey = "A-SH-bbdd4c14987492eff040d704134d6906"
+    private static let eventsURL = URL(string: "https://appstats.ct106.cc/api/v0/events")!
 
     private let sessionID: String
     private let urlSession: URLSession

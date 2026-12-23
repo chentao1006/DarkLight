@@ -120,4 +120,4 @@ Permissions used:
 
 ## Privacy
 
-Dark Light does not collect or transmit personal data, browsing history, keystrokes, page content, or screen contents. It sends anonymous launch and host-app daily check-in events to Aptabase, limited to locale, platform, OS, app version, and debug status.
+Dark Light sends limited usage statistics: app and extension startup events and a daily check-in while the host app is running. The payload contains the event name and time, a temporary session identifier, locale, platform/device family, OS, app and SDK version, and debug status. It does not include browsing history, keystrokes, page or screen contents, website rules, or persistent device identifiers. Newer builds send these events to our own AppStats service at appstats.ct106.cc; older builds may still use Aptabase. Firefox extension analytics remain subject to Firefox's technical and interaction data permission.
