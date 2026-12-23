@@ -85,6 +85,18 @@ zip -r "$ROOT_DIR/$FIREFOX_ZIP_NAME" . -x "*/.*" -x ".*" > /dev/null
 cd "$ROOT_DIR"
 echo "Firefox extension packaged successfully."
 
+# Archive the production app and Safari extension without test.sh's premium override.
+ARCHIVE_DIR="$HOME/Library/Developer/Xcode/Archives/$(date +%Y-%m-%d)"
+ARCHIVE_PATH="$ARCHIVE_DIR/Dark Light v$NEW_VERSION ($NEXT_BUILD_NUMBER).xcarchive"
+mkdir -p "$ARCHIVE_DIR"
+echo "Archiving Mac App Store build to $ARCHIVE_PATH..."
+xcodebuild -project "${XCODEPROJ_PATH%/*}" -scheme "Dark Light" \
+    -configuration Release -destination "generic/platform=macOS" \
+    -archivePath "$ARCHIVE_PATH" \
+    -allowProvisioningUpdates archive
+
+open -a Xcode "$ARCHIVE_PATH"
+
 # Git commit and push
 echo "Committing to git..."
 git add .
