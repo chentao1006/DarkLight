@@ -54,6 +54,7 @@ for path in paths:
         'https://apps.apple.com/app/dark-light-for-webpages/id6781749180',
         'https://chromewebstore.google.com/detail/dark-light/jmckaadolajjpcmlciacmdenlfkolnhf',
         'https://addons.mozilla.org/firefox/addon/dark-light-web-mode/'], (path,hero_downloads)
+    assert all(len([a for a in page.get('img') if a.get('src')==src])==2 for src in ('/assets/app_store.png','/assets/chrome-web-store-badge.png','/assets/firefox.png')),path
     assert not any(a.get('href')=='#install' and 'button' in a.get('class','').split() for a in page.get('a')),path
     assert ('location.replace' in content)==(path=='/')
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}

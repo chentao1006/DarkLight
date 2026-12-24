@@ -9,6 +9,15 @@
 .hero>*,.split>*,.platform-grid>*,.final-grid>*{min-width:0}
 h1,h2,h3{overflow-wrap:anywhere}
 
-/* Every supported store is directly accessible from the hero. */
-.store-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.store-actions .store-button{flex-direction:column;gap:4px;min-width:0;padding:12px 8px;min-height:72px}.store-button strong{font-size:1rem;line-height:1.2}.store-button span{font-size:.75rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.store-button.primary span{color:#fff}
-@media(max-width:360px){.store-actions{gap:6px}.store-actions .store-button{padding:10px 4px}.store-button strong{font-size:.9rem}.store-button span{font-size:.7rem}}
+/* Original store badges, with responsive wrapping and unmodified official artwork. */
+.store-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.store-badge{display:inline-flex;align-items:center;text-decoration:none;transition:opacity .15s ease}
+.store-badge:hover,.store-badge-firefox:hover{text-decoration:none;opacity:.86}
+.store-badge img{height:44px;width:auto;max-width:100%;display:block}
+.store-badge-chrome img{border:1px solid #d0d0d0;border-radius:5px}
+.store-badge-firefox{height:44px;display:inline-flex;align-items:center;gap:8px;background:#20123a;color:#fff;border-radius:7px;padding:0 12px;text-decoration:none;white-space:nowrap;font-size:12px;line-height:1.15;transition:opacity .15s ease}
+.store-badge-firefox img{width:26px;height:26px;flex-shrink:0}
+.store-badge-firefox>span{display:flex;flex-direction:column}
+.store-badge-firefox .badge-label{font-size:10px;font-weight:400;opacity:.85}
+.store-badge-firefox .badge-name{font-size:14px;font-weight:700}
+@media(max-width:760px){.store-badge img,.store-badge-firefox{height:40px}.store-actions{gap:10px}}
