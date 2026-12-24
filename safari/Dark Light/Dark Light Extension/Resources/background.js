@@ -279,6 +279,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
   if (message.action === 'setICloudSyncEnabled') {
     sendNativeMessage({ action: 'setICloudSyncEnabled', enabled: message.enabled === true }, (response) => {
+      if (response?.ok !== true) {
+        console.warn('[DarkLight] iCloud sync update failed', response?.error);
+        sendResponse(response);
+        return;
+      }
       storeEntitlementsFromNative(response, (entitlements) => {
         if (entitlements.isPro && entitlements.iCloudSyncEnabled) {
           // Enabling sync must never make an empty or stale cloud record win
@@ -352,11 +357,11 @@ function setStoredEntitlements(entitlements, callback) {
 function storeEntitlementsFromNative(response, callback) {
   loadLegacyFollowSystem((legacyFollowSystem) => {
     const entitlements = {
-      supportsPro: response?.ok === true,
-      isPro: response?.ok === true ? response?.isPro === true : true,
+      supportsPro: true,
+      isPro: response.isPro === true,
       iCloudSyncEnabled: response?.iCloudSyncEnabled === true,
       legacyFollowSystem,
-      source: response?.ok ? 'native' : 'local',
+      source: 'native',
       checkedAt: Date.now()
     };
     setStoredEntitlements(entitlements, callback);
@@ -389,6 +394,12 @@ function revokeLegacyFollowSystem() {
 
 function refreshProStateAndSync(callback) {
   sendNativeMessage({ action: 'getProState' }, (response) => {
+    // A failed native read tells us nothing about Premium availability.
+    if (response?.ok !== true) {
+      console.warn('[DarkLight] Premium refresh failed', response?.error);
+      if (callback) getStoredEntitlements(callback);
+      return;
+    }
     storeEntitlementsFromNative(response, (entitlements) => {
       if (entitlements.isPro && entitlements.iCloudSyncEnabled && !hasReconciledICloudSettings) {
         reconcileSettingsWithICloud((_, didReconcile) => {

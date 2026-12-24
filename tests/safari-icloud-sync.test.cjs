@@ -10,7 +10,7 @@ const key = 'darkLightSettings';
 const rule = (pattern, mode = 'forceDark') => ({ pattern, mode });
 const settings = (...siteRules) => ({ defaultMode: 'preserveSite', siteRules });
 
-function safari(initial, cloud, { deferRead = false } = {}) {
+function safari(initial, cloud, { deferRead = false, writeError } = {}) {
   const local = { darkLightLegacyFollowSystem: false };
   const sync = initial === undefined ? {} : { [key]: structuredClone(initial) };
   const pushes = [];
@@ -54,8 +54,10 @@ function safari(initial, cloud, { deferRead = false } = {}) {
       onMessage: { addListener(fn) { onMessage = fn; } },
       sendNativeMessage(_bundle, message, cb) {
         switch (message.action) {
-          case 'getProState':
+          case 'getProState': return cb(entitled);
           case 'setICloudSyncEnabled':
+            if (writeError) return cb({ ok: false, error: writeError });
+            entitled.iCloudSyncEnabled = message.enabled;
             return cb(entitled);
           case 'getCloudSettings':
             if (deferRead) { pendingRead = cb; return; }
@@ -73,8 +75,9 @@ function safari(initial, cloud, { deferRead = false } = {}) {
   return {
     get settings() { return sync[key]; },
     writes, pushes,
-    refresh: (action = 'refreshProState') => new Promise(resolve => {
-      onMessage({ action, enabled: true }, {}, resolve);
+    get cached() { return local.darkLightEntitlements; },
+    refresh: (action = 'refreshProState', enabled = true) => new Promise(resolve => {
+      onMessage({ action, enabled }, {}, resolve);
     }),
     edit(value) { chrome.storage.sync.set({ [key]: value }); },
     returnCloud() { pendingRead(cloudReply); },
@@ -140,4 +143,126 @@ test('a local edit while native messaging is pending is included in the merge', 
   assert.deepEqual(app.writes, [settings(updated), merged]);
   assert.deepEqual(app.settings, merged);
   assert.deepEqual(app.pushes, [settings(updated), merged]);
+});
+
+test('turning sync off keeps Premium available', async () => {
+  const app = safari(settings(), null);
+  const state = await app.refresh('setICloudSyncEnabled', false);
+  assert.equal(state.supportsPro, true);
+  assert.equal(state.isPro, true);
+  assert.equal(state.iCloudSyncEnabled, false);
+});
+
+test('a failed sync write leaves the verified Premium state intact', async () => {
+  const app = safari(settings(), { ok: true }, { writeError: 'sharedSettingsWriteFailed' });
+  await app.refresh();
+  const before = app.cached;
+  const result = await app.refresh('setICloudSyncEnabled', false);
+  assert.equal(app.cached.supportsPro, true);
+  assert.deepEqual(app.cached, before);
+  assert.equal(result.error, 'sharedSettingsWriteFailed');
+});
+
+const optionsSource = fs.readFileSync(path.join(__dirname,
+  '../safari/Dark Light/Dark Light Extension/Resources/options.js'), 'utf8');
+
+for (const enabled of [false, true]) {
+  test(`sync switch waits for native confirmation when setting ${enabled}`, () => {
+    const attrs = new Set();
+    const toggle = {
+      checked: enabled,
+      setAttribute: name => attrs.add(name),
+      removeAttribute: name => attrs.delete(name),
+      hasAttribute: name => attrs.has(name),
+    };
+    const reads = [];
+    let reply, timeout;
+    const context = vm.createContext({
+      document: {
+        addEventListener() {},
+        getElementById: id => id === 'iCloudSync' ? toggle : { classList: { toggle() {} } },
+        querySelector: () => ({ classList: { toggle() {} } }),
+      },
+      I18n: { getMessage() {} },
+      setTimeout(fn) { timeout = fn; },
+      clearTimeout() { timeout = null; },
+      chrome: { runtime: {
+        sendMessage(message, cb) { if (cb) reply = cb; },
+        sendNativeMessage(id, message, cb) { reads.push(cb); },
+      } },
+    });
+    const state = value => ({ ok: true, supportsPro: true, isPro: true, iCloudSyncEnabled: value });
+    context.initial = state(!enabled);
+    vm.runInContext(optionsSource + '\nentitlements = initial;', context);
+    context.refreshICloudSyncState();
+    const stale = reads.shift();
+    context.toggleICloudSync({ target: toggle });
+    reply({ ok: false, error: 'sharedSettingsWriteFailed' });
+    assert.ok(attrs.has('aria-busy'));
+    reads.shift()(state(!enabled));
+    assert.ok(toggle.disabled && attrs.has('aria-busy'));
+    context.refreshICloudSyncState();
+    reads.shift()(state(enabled));
+    stale(state(!enabled));
+    assert.equal(toggle.checked, enabled);
+    assert.equal(toggle.disabled, false);
+    assert.ok(!attrs.has('aria-busy'));
+
+    toggle.checked = !enabled;
+    context.toggleICloudSync({ target: toggle });
+    reply(state(!enabled));
+    assert.ok(attrs.has('aria-busy'));
+    timeout();
+    assert.equal(toggle.checked, enabled);
+    assert.equal(toggle.disabled, false);
+  });
+}
+
+test('popup keeps the spinner through stale native reads and cache events', async () => {
+  const source = fs.readFileSync(path.join(__dirname,
+    '../safari/Dark Light/Dark Light Extension/Resources/popup.js'), 'utf8');
+  const reads = [];
+  const attrs = {};
+  let init, change, poll, reply, cache;
+  const element = { classList: { toggle() {}, add() {}, remove() {} }, addEventListener() {} };
+  const toggle = {
+    addEventListener(_, fn) { change = fn; },
+    setAttribute(name, value) { attrs[name] = value; },
+    removeAttribute(name) { delete attrs[name]; },
+  };
+  vm.runInNewContext(source + '\nlocalize = renderModeOptions = loadSettings = () => {};', {
+    navigator: { userAgent: '' },
+    document: {
+      addEventListener(type, fn) { if (type === 'DOMContentLoaded') init = fn; },
+      getElementById: id => id === 'iCloudSync' ? toggle : element,
+    },
+    window: element,
+    I18n: { init() {}, getMessage() {} },
+    setInterval(fn) { poll = fn; }, setTimeout() {}, clearTimeout() {},
+    chrome: {
+      storage: { local: { get() {} }, onChanged: { addListener(fn) { cache = fn; } } },
+      runtime: {
+        sendNativeMessage(id, msg, cb) { reads.push(cb); },
+        sendMessage(msg, cb) { reply = cb; },
+      },
+    },
+  });
+  await init();
+  const old = { ok: true, supportsPro: true, isPro: true, iCloudSyncEnabled: true };
+  reads.shift()(old);
+  poll();
+  const stale = reads.shift();
+  toggle.checked = false;
+  change();
+  reply({ ...old, iCloudSyncEnabled: false });
+  reads.shift()(old);
+  assert.equal(attrs['aria-busy'], 'true');
+  assert.equal(toggle.disabled, true);
+  poll();
+  reads.shift()({ ...old, iCloudSyncEnabled: false });
+  stale(old);
+  cache({ darkLightEntitlements: { newValue: old } }, 'local');
+  assert.equal(attrs['aria-busy'], undefined);
+  assert.equal(toggle.disabled, false);
+  assert.equal(toggle.checked, false);
 });

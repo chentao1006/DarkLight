@@ -344,6 +344,27 @@ body:not(.is-paused) .master-switch-detail.when-off {
   transform: translateX(16px);
 }
 
+#iCloudSync[aria-busy="true"] + .switch-track {
+  background: transparent;
+  transition: none;
+}
+
+#iCloudSync[aria-busy="true"] + .switch-track::after {
+  left: 11px;
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  border-top-color: var(--accent);
+  transform: none;
+  transition: none;
+  animation: sync-spin 700ms linear infinite;
+}
+
+@keyframes sync-spin {
+  to { transform: rotate(360deg); }
+}
+
 .switch input:focus-visible + .switch-track {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

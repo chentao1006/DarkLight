@@ -67,6 +67,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     const iCloudSyncDetail = document.getElementById('iCloudSyncDetail');
 
     let settings = null;
+    let pendingSync = null;
+    let syncRevision = 0;
     let entitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
     let currentHostname = '';
     let premiumAutoRefreshTimer = null;
@@ -182,20 +184,32 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        chrome.runtime.sendMessage({ action: 'setICloudSyncEnabled', enabled: iCloudSync.checked }, (response) => {
-            if (chrome.runtime.lastError || !response?.supportsPro || response.isPro !== true) {
-                if (chrome.runtime.lastError) {
-                    console.error('[DarkLight] setICloudSyncEnabled error:', chrome.runtime.lastError.message);
-                }
+        if (pendingSync) return;
+        const enabled = iCloudSync.checked;
+        const revision = ++syncRevision;
+        pendingSync = {
+            enabled,
+            timeout: setTimeout(() => {
+                console.warn('[DarkLight] iCloud sync change not confirmed', enabled);
+                finishSyncChange();
                 renderICloudSync();
-                return;
-            }
-
-            entitlements = normalizeEntitlements(response);
-            currentEntitlements = entitlements;
-            renderICloudSync();
+            }, 10000)
+        };
+        renderICloudSync();
+        chrome.runtime.sendMessage({ action: 'setICloudSyncEnabled', enabled }, (response) => {
+            const error = chrome.runtime.lastError?.message || response?.error;
+            if (revision !== syncRevision) return;
+            if (error) console.warn('[DarkLight] iCloud sync update failed', error);
+            // The host may still apply the request after a shared settings error.
+            refreshICloudSyncState();
         });
     });
+
+    function finishSyncChange() {
+        clearTimeout(pendingSync.timeout);
+        pendingSync = null;
+        syncRevision++;
+    }
 
     document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
@@ -208,7 +222,11 @@ document.addEventListener('DOMContentLoaded', async () => {
     }, 1000);
     chrome.storage.onChanged.addListener((changes, namespace) => {
         if (namespace !== 'local' || !changes[ENTITLEMENTS_KEY]) return;
-        entitlements = normalizeEntitlements(changes[ENTITLEMENTS_KEY].newValue);
+        // Only native reads confirm the device-local sync preference.
+        entitlements = {
+            ...normalizeEntitlements(changes[ENTITLEMENTS_KEY].newValue),
+            iCloudSyncEnabled: entitlements.iCloudSyncEnabled
+        };
         currentEntitlements = entitlements;
         renderPremiumPanel();
         renderICloudSync();
@@ -228,7 +246,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     function renderICloudSync() {
         const isLocked = isICloudSyncLocked(entitlements);
         iCloudSync.checked = entitlements.iCloudSyncEnabled;
-        iCloudSync.setAttribute('aria-disabled', String(isLocked));
+        iCloudSync.disabled = !!pendingSync;
+        if (pendingSync) iCloudSync.setAttribute('aria-busy', 'true');
+        else iCloudSync.removeAttribute('aria-busy');
+        iCloudSync.setAttribute('aria-disabled', String(isLocked || !!pendingSync));
         iCloudSyncPanel.classList.toggle('is-locked', isLocked);
         iCloudSyncDetail.textContent = I18n.getMessage(
             isLocked ? 'iCloudSyncPremiumRequired' : 'iCloudSyncDetail'
@@ -308,7 +329,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function refreshEntitlements() {
+        if (pendingSync) return;
+        const revision = syncRevision;
         loadEntitlements((loadedEntitlements) => {
+            if (revision !== syncRevision) return;
             entitlements = loadedEntitlements;
             currentEntitlements = entitlements;
             renderPremiumPanel();
@@ -327,10 +351,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function refreshICloudSyncState() {
+        const revision = syncRevision;
         chrome.runtime.sendNativeMessage(SAFARI_NATIVE_APP_ID, { action: 'getProState' }, (response) => {
             if (chrome.runtime.lastError || response?.ok !== true) return;
-            const enabled = response.iCloudSyncEnabled === true;
-            if (enabled === entitlements.iCloudSyncEnabled) return;
+            if (revision !== syncRevision || typeof response.iCloudSyncEnabled !== 'boolean') return;
+            const enabled = response.iCloudSyncEnabled;
+            if (pendingSync) {
+                if (enabled !== pendingSync.enabled) return;
+                finishSyncChange();
+            } else if (enabled === entitlements.iCloudSyncEnabled) return;
             entitlements = { ...entitlements, iCloudSyncEnabled: enabled };
             currentEntitlements = entitlements;
             renderICloudSync();

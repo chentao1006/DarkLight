@@ -287,8 +287,31 @@ button.ghost:hover,
 }
 
 .pro-toggle > input:disabled + .switch-control,
-.pro-toggle > input:disabled ~ .pro-toggle-copy {
+.pro-toggle > input:disabled:not([aria-busy]) ~ .pro-toggle-copy {
   opacity: 0.5;
+}
+
+.pro-toggle > input[aria-busy="true"] + .switch-control {
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+  transition: none;
+}
+
+.pro-toggle > input[aria-busy="true"] + .switch-control::after {
+  left: 12px;
+  box-sizing: border-box;
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid rgba(10, 132, 255, 0.25);
+  border-top-color: #0a84ff;
+  transform: none;
+  transition: none;
+  animation: sync-spin 700ms linear infinite;
+}
+
+@keyframes sync-spin {
+  to { transform: rotate(360deg); }
 }
 
 .pro-toggle:has(> input:disabled) {

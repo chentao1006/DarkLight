@@ -14,6 +14,8 @@ let entitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false }
 let premiumAutoRefreshTimer = null;
 let premiumAutoRefreshStartedAt = 0;
 let premiumOpenInFlight = false;
+let pendingSync = null;
+let syncRevision = 0;
 
 document.addEventListener('DOMContentLoaded', async () => {
   await I18n.init();
@@ -94,7 +96,11 @@ function bindEntitlementRefreshEvents() {
   }, 1000);
   chrome.storage.onChanged.addListener((changes, namespace) => {
     if (namespace !== 'local' || !changes[ENTITLEMENTS_KEY]) return;
-    entitlements = normalizeEntitlements(changes[ENTITLEMENTS_KEY].newValue);
+    // Background cache updates can trail the device-local native preference.
+    entitlements = {
+      ...normalizeEntitlements(changes[ENTITLEMENTS_KEY].newValue),
+      iCloudSyncEnabled: entitlements.iCloudSyncEnabled
+    };
     render();
   });
   chrome.storage.onChanged.addListener((changes, namespace) => {
@@ -271,7 +277,9 @@ function renderProControls() {
   }
 
   iCloudSync.checked = entitlements.iCloudSyncEnabled;
-  iCloudSync.disabled = !entitlements.isPro;
+  iCloudSync.disabled = !!pendingSync || !entitlements.isPro;
+  if (pendingSync) iCloudSync.setAttribute('aria-busy', 'true');
+  else iCloudSync.removeAttribute('aria-busy');
   buyPremiumButton.classList.toggle('hidden', entitlements.isPro);
   exportRulesButton.disabled = requiresProUpgrade();
   importRulesButton.disabled = requiresProUpgrade();
@@ -279,7 +287,10 @@ function renderProControls() {
 }
 
 function refreshEntitlements() {
+  if (pendingSync) return;
+  const revision = syncRevision;
   loadEntitlements((loadedEntitlements) => {
+    if (revision !== syncRevision) return;
     entitlements = loadedEntitlements;
     render();
     if (entitlements.isPro) {
@@ -288,10 +299,26 @@ function refreshEntitlements() {
   });
 }
 
+function finishSyncChange() {
+  clearTimeout(pendingSync.timeout);
+  pendingSync = null;
+  syncRevision++;
+  renderProControls();
+}
+
 function refreshICloudSyncState() {
+  const revision = syncRevision;
   chrome.runtime.sendNativeMessage(SAFARI_NATIVE_APP_ID, { action: 'getProState' }, (response) => {
     if (chrome.runtime.lastError || response?.ok !== true) return;
-    const enabled = response.iCloudSyncEnabled === true;
+    if (revision !== syncRevision || typeof response.iCloudSyncEnabled !== 'boolean') return;
+    const enabled = response.iCloudSyncEnabled;
+    if (pendingSync) {
+      if (enabled !== pendingSync.enabled) return;
+      entitlements = normalizeEntitlements({ ...response, supportsPro: true });
+      finishSyncChange();
+      chrome.runtime.sendMessage({ action: 'refreshProState' }, () => {});
+      return;
+    }
     if (enabled === entitlements.iCloudSyncEnabled) return;
     entitlements = { ...entitlements, iCloudSyncEnabled: enabled };
     renderProControls();
@@ -308,13 +335,26 @@ function toggleICloudSync(event) {
     return;
   }
 
-  chrome.runtime.sendMessage({ action: 'setICloudSyncEnabled', enabled: event.target.checked }, (response) => {
-    if (chrome.runtime.lastError) {
-      event.target.checked = entitlements.iCloudSyncEnabled;
-      return;
-    }
-    entitlements = normalizeEntitlements(response);
-    renderProControls();
+  if (pendingSync) return;
+  const enabled = event.target.checked;
+  const revision = ++syncRevision;
+  // The host can apply a notification even if the shared settings write fails.
+  // Only a fresh native read confirms the change. Keep the last confirmed
+  // value for recovery if the host never responds.
+  pendingSync = {
+    enabled,
+    timeout: setTimeout(() => {
+      console.warn('[DarkLight] iCloud sync change not confirmed', enabled);
+      finishSyncChange();
+    }, 10000)
+  };
+  renderProControls();
+  chrome.runtime.sendMessage({ action: 'setICloudSyncEnabled', enabled }, (response) => {
+    const error = chrome.runtime.lastError?.message || response?.error;
+    if (revision !== syncRevision) return;
+    if (error) console.warn('[DarkLight] iCloud sync update failed', error);
+    // The existing one-second poll retries if this read still sees the old value.
+    refreshICloudSyncState();
   });
 }
 
