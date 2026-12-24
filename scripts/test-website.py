@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Verify the actual generated pages served by a local static HTTP server."""
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import urlparse, urljoin
+from urllib.request import urlopen
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+from threading import Thread
+import json, subprocess, hashlib, xml.etree.ElementTree as ET
+
+ROOT=Path(__file__).resolve().parent.parent
+HOST='https://darklight.ct106.com'
+class Page(HTMLParser):
+    def __init__(self,content):
+        super().__init__(); self.tags=[]; self.feed(content)
+    def handle_starttag(self,tag,attrs):
+        self.tags.append((tag,dict(attrs)))
+    def get(self,tag): return [a for t,a in self.tags if t==tag]
+class Quiet(SimpleHTTPRequestHandler):
+    def __init__(self,*args,**kwargs): super().__init__(*args,directory=str(ROOT),**kwargs)
+    def log_message(self,*args): pass
+def digest():
+    return {p.name+str(p.parent):hashlib.sha256(p.read_bytes()).hexdigest() for p in [ROOT/'index.html', ROOT/'sitemap.xml', *[ROOT/x/'index.html' for x in ['en','zh-hans','de','es','fr','ja','ko']]]}
+before=digest()
+subprocess.run(['python3',str(ROOT/'scripts/build-home-locales.py')],check=True)
+assert digest()==before,'Generator not idempotent'
+server=ThreadingHTTPServer(('127.0.0.1',0),Quiet); Thread(target=server.serve_forever,daemon=True).start()
+base=f'http://127.0.0.1:{server.server_port}'
+def get(path):
+    with urlopen(base+path,timeout=5) as response:
+        assert response.status==200
+        return response.read()
+paths=['/','/en/','/zh-hans/','/de/','/es/','/fr/','/ja/','/ko/']
+for path in paths:
+    content=get(path).decode()
+    page=Page(content)
+    assert len(page.get('h1'))==1
+    assert len(page.get('h3'))==8
+    assert len([a for a in page.get('link') if a.get('rel')=='alternate'])==8
+    canonical=next(a['href'] for a in page.get('link') if a.get('rel')=='canonical')
+    assert canonical==HOST+('/' if path=='/en/' else path)
+    assert 'og:image' in [a.get('property') for a in page.get('meta')]
+    assert 'twitter:card' in [a.get('name') for a in page.get('meta')]
+    import re
+    schema=json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>',content).group(1))
+    assert schema['url']==canonical and schema['@type']=='SoftwareApplication'
+    for name in ('a','img','link'):
+        for attrs in page.get(name):
+            href=attrs.get('src' if name=='img' else 'href','')
+            if href.startswith('/'): get(href)
+            if href.startswith('#'): assert any(a.get('id')==href[1:] for t,a in page.tags)
+    assert 'apps.apple.com' in content and 'chromewebstore.google.com' in content and 'addons.mozilla.org' in content
+    assert ('location.replace' in content)==(path=='/')
+ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
+urls=[el.text for el in ET.fromstring(get('/sitemap.xml')).findall('.//s:loc',ns)]
+assert len(urls)==21 and len(set(urls))==len(urls) and HOST+'/en/' not in urls
+for url in urls: get(urlparse(url).path)
+assert b'Sitemap: https://darklight.ct106.com/sitemap.xml' in get('/robots.txt')
+server.shutdown()
+print('PASS: 8 homepage URLs, all sitemap endpoints (21), linked assets and internal routes, metadata, canonical/alternate, language routing, and build idempotence')

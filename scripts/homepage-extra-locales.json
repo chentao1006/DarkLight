@@ -1,202 +1,415 @@
 {
-  "de": {
-    "name": "Deutsch",
-    "choose": "Sprache wählen",
-    "get": "Im App Store laden",
-    "title": "Dark Light – Darstellung für Websites und Mac-Apps",
-    "description": "Wähle für jede Website einen hellen oder dunklen Modus. Experimentelle Darstellung für ausgewählte Mac-Apps.",
-    "controls": [
-      "Zurück",
-      "Weiter",
-      "Screenshot-Navigation",
-      "Produkt im Einsatz"
+  "en": {
+    "language": "English",
+    "title": "Dark Light – Light or dark mode for every website",
+    "nav_features": "Features",
+    "nav_install": "Download",
+    "nav_guides": "Guides",
+    "eyebrow": "Website appearance, your way",
+    "headline": "Choose light or dark for each website.",
+    "description": "Dark Light lets you brighten a dark website in daylight, dim a bright one at night, or keep its original design. Set a default and override it for individual sites.",
+    "cta": "Choose your browser",
+    "promo_alt": "Illustration of a website changed from dark mode to light mode",
+    "mode_title": "Five ways to control appearance",
+    "mode_intro": "Choose a default appearance and save exceptions for websites where you need something different.",
+    "mode_note": "Availability differs by browser; some Safari modes require Premium.",
+    "rules_label": "Site rules",
+    "rules_title": "One rule per website, not one theme for the entire web.",
+    "rules_body": "Set the look of the current website from the browser toolbar. Apply your rule to subdomains when needed and manage saved rules in one place.",
+    "rules_alt": "Dark Light settings showing individual website rules",
+    "learn": "Read the Safari guide",
+    "install_title": "Get Dark Light",
+    "install_intro": "Install the extension for the browser you actually use.",
+    "safari_text": "Start with up to three saved website rules and Force Light or Force Dark. Safari Premium unlocks more control, unlimited rules, import/export and iCloud synchronization.",
+    "desktop_text": "Set a default mode, create individual website rules, and import or export rules as JSON using the extension settings.",
+    "premium": "Safari’s Premium features and plan are specific to the Apple edition; check the store for current pricing and availability.",
+    "mac_title": "Mac app appearance (experimental)",
+    "mac_body": "The macOS companion also offers experimental theme control for selected apps that do not follow the system appearance. This is separate from webpage styling.",
+    "privacy_title": "Privacy",
+    "privacy_body": "Webpage appearance is processed in the browser. Dark Light does not collect browsing history; see the privacy policy for details on sync and diagnostics.",
+    "privacy_link": "Privacy policy",
+    "guide_text": "Learn how to make a dark-only website light in Safari and choose the appearance that works for you.",
+    "modes": [
+      [
+        "Force Light",
+        "Brighten an otherwise dark page."
+      ],
+      [
+        "Force Dark",
+        "Dim a bright page when reading at night."
+      ],
+      [
+        "Follow System",
+        "Match your device’s appearance."
+      ],
+      [
+        "Preserve Site Design",
+        "Leave the page’s original styling alone."
+      ],
+      [
+        "Change by Time",
+        "Set light or dark by time of day."
+      ]
     ],
-    "text": {
-      "nav_features": "Funktionen",
-      "nav_guides": "Anleitungen",
-      "nav_get_extension": "Dark Light laden",
-      "hero_h1": "Hell oder dunkel, du entscheidest",
-      "hero_subtitle": "Passe die Darstellung von Websites und Mac-Apps an.",
-      "hero_p": "Lass Websites dem System folgen, behalte ihr Design oder erzwinge eine helle oder dunkle Darstellung. Die experimentelle App-Darstellung ist für Mac-Apps ohne automatische Anpassung gedacht.",
-      "store_firefox_label": "Erweiterung laden für",
-      "cta_bottom_h2": "Passe deine Ansicht an",
-      "showcase_h2": "Websites und Apps, passend dargestellt",
-      "showcase_p": "Lege detaillierte Regeln für Websites fest. Die experimentelle macOS-Funktion hilft Apps ohne automatische helle und dunkle Darstellung.",
-      "feature1_h3": "Regeln pro Website",
-      "feature1_p": "Wähle für jede Website Systemdarstellung, Originaldesign, erzwungen hell oder erzwungen dunkel. Du kannst auch einen Standard setzen.",
-      "feature2_h3": "Privater Umgang mit Daten",
-      "feature2_p": "Einstellungen und Darstellungsänderungen bleiben auf deinem Gerät. Dark Light sammelt keine Browserdaten.",
-      "feature3_h3": "Hell und dunkel, in beide Richtungen",
-      "feature3_p": "Dunkle helle Websites nachts ab oder zeige dunkle Seiten tagsüber heller an.",
-      "feature4_h3": "App-Darstellung",
-      "feature4_badge": "Experimentell",
-      "feature4_p": "Unter macOS 12.3 oder neuer kannst du für ausgewählte Apps ohne automatische Anpassung eine Darstellung wählen.",
-      "footer_copy": "© 2026 Dark Light.",
-      "footer_author": "Entwickler",
-      "footer_privacy": "Datenschutzerklärung",
-      "logo_title": "DARK LIGHT",
-      "badge_force_dark": "Dunkle Darstellung erzwingen",
-      "badge_force_light": "Helle Darstellung erzwingen"
-    }
+    "steps": [
+      "Open the Dark Light browser toolbar menu.",
+      "Choose a default or a mode for the current site.",
+      "Open Manage All Rules to edit your saved exceptions."
+    ],
+    "desktop_label": "Desktop"
   },
-  "fr": {
-    "name": "Français",
-    "choose": "Choisir la langue",
-    "get": "Télécharger sur l’App Store",
-    "title": "Dark Light – Apparence des sites et apps Mac",
-    "description": "Choisissez un mode clair ou sombre par site. Contrôle expérimental de l’apparence pour certaines apps Mac.",
-    "controls": [
-      "Précédent",
-      "Suivant",
-      "Navigation des captures",
-      "Le produit en action"
+  "zh-Hans": {
+    "language": "简体中文",
+    "title": "暗光 Dark Light – 为每个网站设置深色或浅色模式",
+    "nav_features": "功能",
+    "nav_install": "下载",
+    "nav_guides": "指南",
+    "eyebrow": "网站的外观，由你决定",
+    "headline": "每个网站，都能选择深色或浅色。",
+    "description": "暗光可以把白天看不清的深色网站变亮、把夜间刺眼的浅色网站变暗，也可以保留网页原本的设计。设定默认模式，再为不同网站设置例外。",
+    "cta": "选择浏览器",
+    "promo_alt": "网站从深色切换为浅色模式的效果示意",
+    "mode_title": "五种外观模式",
+    "mode_intro": "先设置默认外观，再根据实际阅读需要为各个网站设定例外。",
+    "mode_note": "不同浏览器的功能有所区别，Safari 部分模式需要高级版。",
+    "rules_label": "网站规则",
+    "rules_title": "不必让所有网站使用同一种外观。",
+    "rules_body": "从浏览器工具栏设置当前网站的外观，按需要匹配子域名，并在同一页面管理已保存的规则。",
+    "rules_alt": "暗光规则管理页面，展示多个网站的独立规则",
+    "learn": "阅读 Safari 指南",
+    "install_title": "下载暗光",
+    "install_intro": "选择你正在使用的浏览器，安装对应的扩展。",
+    "safari_text": "免费版支持强制浅色、强制深色，最多保存三条网站规则。Safari 高级版解锁更多控制、无限规则、导入导出及 iCloud 同步。",
+    "desktop_text": "通过扩展设置选择默认模式，为不同网站创建规则，并以 JSON 格式导入导出规则。",
+    "premium": "高级版权益说明针对 Safari 版本；实际定价与可用性以商店页面为准。",
+    "mac_title": "Mac 应用外观（实验性）",
+    "mac_body": "macOS 版本还可以尝试控制部分不会跟随系统外观的应用。此功能独立于网页外观设置。",
+    "privacy_title": "隐私",
+    "privacy_body": "网页外观处理在浏览器本地进行。暗光不收集浏览历史；同步与诊断信息的处理详见隐私政策。",
+    "privacy_link": "隐私政策",
+    "guide_text": "了解如何将 Safari 中仅提供深色外观的网站调亮，选择适合自己的阅读方式。",
+    "modes": [
+      [
+        "强制浅色",
+        "将本来是深色的网站变亮。"
+      ],
+      [
+        "强制深色",
+        "夜间浏览时降低亮色页面的亮度。"
+      ],
+      [
+        "跟随系统",
+        "使用设备当前的外观设置。"
+      ],
+      [
+        "保留网站设计",
+        "不改变网站本身的样式。"
+      ],
+      [
+        "按时间切换",
+        "根据时段切换浅色和深色。"
+      ]
     ],
-    "text": {
-      "nav_features": "Fonctionnalités",
-      "nav_guides": "Guides",
-      "nav_get_extension": "Obtenir Dark Light",
-      "hero_h1": "Clair ou sombre, à vous de choisir",
-      "hero_subtitle": "Réglez l’apparence de vos sites et applications Mac.",
-      "hero_p": "Suivez les réglages système, conservez le design du site ou imposez un mode clair ou sombre. Le contrôle expérimental pour macOS vise les apps sans adaptation automatique.",
-      "store_firefox_label": "Obtenir le module pour",
-      "cta_bottom_h2": "Adaptez l’affichage à vos besoins",
-      "showcase_h2": "Une apparence adaptée aux sites et aux apps",
-      "showcase_p": "Créez des règles par site. Sur macOS, le contrôle expérimental aide les apps sans mode clair et sombre automatique.",
-      "feature1_h3": "Règles par site",
-      "feature1_p": "Suivez le système, préservez le design ou forcez le mode sombre ou clair pour chaque site. Vous pouvez aussi choisir un mode par défaut.",
-      "feature2_h3": "Vie privée intégrée",
-      "feature2_p": "Les réglages et les changements de rendu restent sur l’appareil. Dark Light ne collecte pas votre navigation.",
-      "feature3_h3": "Sombre ou clair, dans les deux sens",
-      "feature3_p": "Atténuez un site trop lumineux la nuit ou éclaircissez un site sombre en journée.",
-      "feature4_h3": "Contrôle de l’apparence des apps",
-      "feature4_badge": "Expérimental",
-      "feature4_p": "À partir de macOS 12.3, choisissez l’apparence de certaines apps sans adaptation automatique.",
-      "footer_copy": "© 2026 Dark Light.",
-      "footer_author": "Auteur",
-      "footer_privacy": "Politique de confidentialité",
-      "logo_title": "DARK LIGHT",
-      "badge_force_dark": "Forcer le mode sombre",
-      "badge_force_light": "Forcer le mode clair"
-    }
+    "steps": [
+      "打开浏览器工具栏中的暗光菜单。",
+      "选择全局默认模式或当前网站的外观。",
+      "进入管理所有规则，修改已保存的例外。"
+    ],
+    "desktop_label": "桌面浏览器"
+  },
+  "de": {
+    "language": "Deutsch",
+    "title": "Dark Light – Heller oder dunkler Modus für jede Website",
+    "nav_features": "Funktionen",
+    "nav_install": "Download",
+    "nav_guides": "Anleitungen",
+    "eyebrow": "Websites in deinem Stil",
+    "headline": "Hell oder dunkel, für jede Website.",
+    "description": "Dark Light hellt dunkle Websites am Tag auf, dunkelt helle Seiten nachts ab oder lässt das Originaldesign unverändert. Lege einen Standard und individuelle Ausnahmen fest.",
+    "cta": "Browser auswählen",
+    "promo_alt": "Illustration eines Wechsels vom dunklen zum hellen Website-Modus",
+    "mode_title": "Fünf Möglichkeiten für die Darstellung",
+    "mode_intro": "Lege das Standarddesign fest und speichere Ausnahmen für einzelne Websites.",
+    "mode_note": "Der Funktionsumfang hängt vom Browser ab. Einige Safari-Modi erfordern Premium.",
+    "rules_label": "Website-Regeln",
+    "rules_title": "Eine Regel pro Website statt eines Designs für das ganze Web.",
+    "rules_body": "Ändere das Design der aktuellen Website über die Browser-Symbolleiste. Beziehe bei Bedarf Subdomains ein und verwalte gespeicherte Regeln zentral.",
+    "rules_alt": "Dark Light-Einstellungen mit individuellen Website-Regeln",
+    "learn": "Safari-Anleitung lesen",
+    "install_title": "Dark Light installieren",
+    "install_intro": "Installiere die Erweiterung für deinen Browser.",
+    "safari_text": "Beginne mit bis zu drei Website-Regeln und erzwungenem hellem oder dunklem Modus. Safari Premium bietet weitere Einstellungen, unbegrenzte Regeln, Import und Export sowie iCloud-Synchronisierung.",
+    "desktop_text": "Lege einen Standardmodus fest, erstelle individuelle Regeln und importiere oder exportiere sie als JSON in den Erweiterungseinstellungen.",
+    "premium": "Safari Premium gilt für die Apple-Version. Aktuelle Preise und Verfügbarkeit stehen im Store.",
+    "mac_title": "Mac-App-Design (experimentell)",
+    "mac_body": "Die macOS-App bietet außerdem eine experimentelle Designsteuerung für ausgewählte Apps, die dem Systemdesign nicht folgen. Diese Funktion ist von der Website-Darstellung getrennt.",
+    "privacy_title": "Datenschutz",
+    "privacy_body": "Die Darstellung von Webseiten wird im Browser verarbeitet. Dark Light erfasst keinen Browserverlauf. Details zu Synchronisierung und Diagnose findest du in der Datenschutzerklärung.",
+    "privacy_link": "Datenschutzerklärung",
+    "guide_text": "Erfahre, wie du eine rein dunkle Website in Safari aufhellen kannst.",
+    "modes": [
+      [
+        "Hell erzwingen",
+        "Dunkle Websites aufhellen."
+      ],
+      [
+        "Dunkel erzwingen",
+        "Helle Seiten nachts abdunkeln."
+      ],
+      [
+        "System folgen",
+        "Das Design des Geräts übernehmen."
+      ],
+      [
+        "Originaldesign",
+        "Das ursprüngliche Webdesign behalten."
+      ],
+      [
+        "Nach Uhrzeit",
+        "Je nach Tageszeit zwischen Hell und Dunkel wechseln."
+      ]
+    ],
+    "steps": [
+      "Öffne das Dark Light-Menü in der Browser-Symbolleiste.",
+      "Wähle einen Standardmodus oder das Design der aktuellen Website.",
+      "Öffne die Regelverwaltung, um gespeicherte Ausnahmen zu bearbeiten."
+    ],
+    "desktop_label": "Desktop"
   },
   "es": {
-    "name": "Español",
-    "choose": "Elegir idioma",
-    "get": "Descargar en el App Store",
-    "title": "Dark Light – Apariencia para sitios y apps de Mac",
-    "description": "Elige un modo claro u oscuro para cada sitio. Control experimental para aplicaciones seleccionadas de Mac.",
-    "controls": [
-      "Anterior",
-      "Siguiente",
-      "Navegación de capturas",
-      "El producto en uso"
+    "language": "Español",
+    "title": "Dark Light – Modo claro u oscuro para cada sitio web",
+    "nav_features": "Funciones",
+    "nav_install": "Descargar",
+    "nav_guides": "Guías",
+    "eyebrow": "Tú decides cómo se ve la web",
+    "headline": "Claro u oscuro, sitio por sitio.",
+    "description": "Dark Light aclara sitios oscuros durante el día, oscurece páginas claras por la noche o conserva su diseño original. Elige un modo predeterminado y excepciones por sitio.",
+    "cta": "Elige tu navegador",
+    "promo_alt": "Ilustración de una web que cambia del modo oscuro al claro",
+    "mode_title": "Cinco modos de apariencia",
+    "mode_intro": "Elige un modo predeterminado y guarda excepciones para los sitios que necesiten algo distinto.",
+    "mode_note": "Las opciones varían según el navegador; algunos modos en Safari requieren Premium.",
+    "rules_label": "Reglas por sitio",
+    "rules_title": "Una regla por sitio web, no un tema para todo Internet.",
+    "rules_body": "Cambia el aspecto del sitio actual desde la barra de herramientas del navegador. Incluye subdominios cuando lo necesites y administra todas las reglas guardadas en un solo lugar.",
+    "rules_alt": "Ajustes de Dark Light con reglas individuales por sitio",
+    "learn": "Leer la guía de Safari",
+    "install_title": "Instala Dark Light",
+    "install_intro": "Instala la extensión para el navegador que utilizas.",
+    "safari_text": "Empieza con hasta tres reglas y los modos forzar claro u oscuro. Safari Premium ofrece más controles, reglas ilimitadas, importación y exportación y sincronización con iCloud.",
+    "desktop_text": "Elige el modo predeterminado, crea reglas por sitio e importa o exporta las reglas en JSON desde los ajustes de la extensión.",
+    "premium": "Las ventajas de Safari Premium corresponden a la versión de Apple. Consulta los precios y disponibilidad en la tienda.",
+    "mac_title": "Apariencia de apps de Mac (experimental)",
+    "mac_body": "La app de macOS también permite probar el control de apariencia de determinadas apps que no siguen el modo del sistema. Es independiente del estilo de las páginas web.",
+    "privacy_title": "Privacidad",
+    "privacy_body": "La apariencia de las páginas web se procesa en el navegador. Dark Light no recopila el historial de navegación; consulta la política para conocer los detalles de sincronización y diagnóstico.",
+    "privacy_link": "Política de privacidad",
+    "guide_text": "Descubre cómo aclarar un sitio que solo ofrece modo oscuro en Safari.",
+    "modes": [
+      [
+        "Forzar claro",
+        "Aclara una página originalmente oscura."
+      ],
+      [
+        "Forzar oscuro",
+        "Oscurece páginas claras al leer de noche."
+      ],
+      [
+        "Seguir el sistema",
+        "Respeta la apariencia del dispositivo."
+      ],
+      [
+        "Mantener el diseño",
+        "Deja intacto el estilo original del sitio."
+      ],
+      [
+        "Según la hora",
+        "Cambia entre claro y oscuro según la hora."
+      ]
     ],
-    "text": {
-      "nav_features": "Funciones",
-      "nav_guides": "Guías",
-      "nav_get_extension": "Obtener Dark Light",
-      "hero_h1": "Claro u oscuro: tú eliges",
-      "hero_subtitle": "Ajusta el aspecto de los sitios web y las apps de Mac.",
-      "hero_p": "Sigue al sistema, conserva el diseño del sitio o fuerza el modo claro u oscuro. La función experimental ayuda a las apps de Mac sin cambio automático.",
-      "store_firefox_label": "Obtener el complemento para",
-      "cta_bottom_h2": "Ajusta cada pantalla a tu gusto",
-      "showcase_h2": "Un aspecto adecuado para sitios y apps",
-      "showcase_p": "Crea reglas por sitio. En macOS, el control experimental ayuda con las apps sin temas claro y oscuro automáticos.",
-      "feature1_h3": "Reglas por sitio",
-      "feature1_p": "Puedes seguir al sistema, conservar el diseño o forzar el modo oscuro o claro en cada sitio. También puedes fijar un modo predeterminado.",
-      "feature2_h3": "Privacidad desde el diseño",
-      "feature2_p": "Los ajustes y cambios visuales se quedan en el dispositivo. Dark Light no recopila tu historial de navegación.",
-      "feature3_h3": "Oscuro o claro, en ambas direcciones",
-      "feature3_p": "Atenúa las páginas brillantes de noche o aclara un sitio oscuro de día.",
-      "feature4_h3": "Control del tema de las apps",
-      "feature4_badge": "Experimental",
-      "feature4_p": "En macOS 12.3 o posterior, elige una apariencia para algunas apps que no se adaptan automáticamente.",
-      "footer_copy": "© 2026 Dark Light.",
-      "footer_author": "Autor",
-      "footer_privacy": "Política de privacidad",
-      "logo_title": "DARK LIGHT",
-      "badge_force_dark": "Forzar el modo oscuro",
-      "badge_force_light": "Forzar el modo claro"
-    }
+    "steps": [
+      "Abre el menú de Dark Light en la barra del navegador.",
+      "Elige un modo predeterminado o para el sitio actual.",
+      "Abre la gestión de reglas para editar las excepciones guardadas."
+    ],
+    "desktop_label": "Escritorio"
+  },
+  "fr": {
+    "language": "Français",
+    "title": "Dark Light – Mode clair ou sombre pour chaque site web",
+    "nav_features": "Fonctions",
+    "nav_install": "Télécharger",
+    "nav_guides": "Guides",
+    "eyebrow": "L’apparence du web, à votre choix",
+    "headline": "Clair ou sombre, site par site.",
+    "description": "Dark Light éclaircit les sites sombres le jour, assombrit les pages claires le soir ou conserve leur design original. Choisissez un mode par défaut et des exceptions par site.",
+    "cta": "Choisir votre navigateur",
+    "promo_alt": "Illustration du passage d’un site du mode sombre au mode clair",
+    "mode_title": "Cinq modes d’apparence",
+    "mode_intro": "Définissez une apparence par défaut et enregistrez des exceptions pour les sites concernés.",
+    "mode_note": "Les options varient selon le navigateur ; certains modes Safari nécessitent Premium.",
+    "rules_label": "Règles par site",
+    "rules_title": "Une règle par site, plutôt qu’un thème pour tout le Web.",
+    "rules_body": "Changez l’apparence du site actuel depuis la barre d’outils du navigateur. Incluez les sous-domaines si nécessaire et gérez vos règles enregistrées au même endroit.",
+    "rules_alt": "Paramètres de Dark Light présentant les règles par site web",
+    "learn": "Lire le guide Safari",
+    "install_title": "Installer Dark Light",
+    "install_intro": "Installez l’extension adaptée à votre navigateur.",
+    "safari_text": "Commencez avec trois règles maximum et les modes clair ou sombre forcés. Safari Premium propose davantage de réglages, des règles illimitées, l’import-export et la synchronisation iCloud.",
+    "desktop_text": "Définissez le mode par défaut, créez vos règles par site et importez ou exportez celles-ci en JSON depuis les paramètres de l’extension.",
+    "premium": "Les avantages Safari Premium concernent l’édition Apple ; consultez la boutique pour les prix et la disponibilité.",
+    "mac_title": "Apparence des apps Mac (expérimentale)",
+    "mac_body": "L’application macOS propose également un contrôle expérimental de l’apparence de certaines apps qui ne suivent pas le système. Cette fonction est distincte du style des pages web.",
+    "privacy_title": "Confidentialité",
+    "privacy_body": "L’apparence des pages est traitée dans le navigateur. Dark Light ne collecte pas l’historique de navigation ; consultez la politique pour les détails sur la synchronisation et le diagnostic.",
+    "privacy_link": "Politique de confidentialité",
+    "guide_text": "Découvrez comment éclaircir dans Safari un site qui ne propose qu’un mode sombre.",
+    "modes": [
+      [
+        "Forcer le clair",
+        "Éclaircissez une page sombre."
+      ],
+      [
+        "Forcer le sombre",
+        "Assombrissez une page claire le soir."
+      ],
+      [
+        "Suivre le système",
+        "Reprenez l’apparence de votre appareil."
+      ],
+      [
+        "Conserver le design",
+        "Gardez le style d’origine du site."
+      ],
+      [
+        "Selon l’heure",
+        "Alternez clair et sombre selon l’heure."
+      ]
+    ],
+    "steps": [
+      "Ouvrez le menu Dark Light dans la barre du navigateur.",
+      "Choisissez un mode par défaut ou pour le site actuel.",
+      "Ouvrez la gestion des règles pour modifier vos exceptions."
+    ],
+    "desktop_label": "Ordinateur"
   },
   "ja": {
-    "name": "日本語",
-    "choose": "言語を選択",
-    "get": "App Store から入手",
-    "title": "Dark Light – ウェブサイトと Mac アプリの外観設定",
-    "description": "サイトごとにライト・ダーク表示を選択。対応する一部の Mac アプリ向けの実験的な外観設定にも対応します。",
-    "controls": [
-      "前へ",
-      "次へ",
-      "スクリーンショットの切り替え",
-      "製品の使用例"
+    "language": "日本語",
+    "title": "Dark Light – サイトごとにライト・ダークモードを設定",
+    "nav_features": "機能",
+    "nav_install": "ダウンロード",
+    "nav_guides": "ガイド",
+    "eyebrow": "Webサイトの表示を自分好みに",
+    "headline": "サイトごとに、明るくも暗くも。",
+    "description": "Dark Light なら、昼間に暗いサイトを明るく、夜にまぶしいサイトを暗くしたり、元のデザインを維持したりできます。既定のモードとサイトごとの例外を設定しましょう。",
+    "cta": "ブラウザを選ぶ",
+    "promo_alt": "Webサイトをダークモードからライトモードへ切り替えるイメージ",
+    "mode_title": "5つの表示モード",
+    "mode_intro": "既定の外観を選び、違う見た目が必要なサイトに個別ルールを保存できます。",
+    "mode_note": "利用できる機能はブラウザによって異なり、Safari の一部モードは Premium が必要です。",
+    "rules_label": "サイトルール",
+    "rules_title": "すべてのサイトを同じ外観にする必要はありません。",
+    "rules_body": "ブラウザのツールバーから現在のサイトの外観を指定できます。必要に応じてサブドメインも対象にし、保存済みのルールをまとめて管理できます。",
+    "rules_alt": "サイトごとのルールを表示する Dark Light の設定画面",
+    "learn": "Safari のガイドを読む",
+    "install_title": "Dark Light をインストール",
+    "install_intro": "普段利用するブラウザに拡張機能を追加しましょう。",
+    "safari_text": "無料版では最大3件のルールとライト・ダークの強制切り替えを利用できます。Safari Premium ではさらに多くの設定、無制限のルール、インポート・エクスポート、iCloud 同期が利用できます。",
+    "desktop_text": "拡張機能の設定で既定モードや個別ルールを設定し、JSON 形式でルールをインポート・エクスポートできます。",
+    "premium": "Safari Premium の内容は Apple 版のものです。価格や利用条件はストアでご確認ください。",
+    "mac_title": "Mac アプリの外観（実験的機能）",
+    "mac_body": "macOS アプリではシステム外観に追随しない一部アプリの外観制御も試せます。Web ページの外観設定とは別の機能です。",
+    "privacy_title": "プライバシー",
+    "privacy_body": "Web ページの外観処理はブラウザ内で行われます。Dark Light は閲覧履歴を収集しません。同期や診断についてはプライバシーポリシーをご覧ください。",
+    "privacy_link": "プライバシーポリシー",
+    "guide_text": "Safari でダークモードしかないサイトを明るく表示する方法を紹介します。",
+    "modes": [
+      [
+        "ライト固定",
+        "暗いページを明るく表示。"
+      ],
+      [
+        "ダーク固定",
+        "夜間に明るいページを暗く表示。"
+      ],
+      [
+        "システムに従う",
+        "端末の外観設定に合わせる。"
+      ],
+      [
+        "元のデザインを維持",
+        "サイト本来の外観を維持。"
+      ],
+      [
+        "時刻で切り替え",
+        "時間帯に応じてライト・ダークを切り替え。"
+      ]
     ],
-    "text": {
-      "nav_features": "機能",
-      "nav_guides": "ガイド",
-      "nav_get_extension": "Dark Light を入手",
-      "hero_h1": "明るくするか、暗くするか。自分で選ぶ",
-      "hero_subtitle": "ウェブサイトや Mac アプリの表示を読みやすく調整。",
-      "hero_p": "システムに合わせる、サイト本来のデザインを保つ、明るく固定する、暗く固定する。自動で切り替わらない Mac アプリ向けの実験的な設定もあります。",
-      "store_firefox_label": "アドオンを入手：",
-      "cta_bottom_h2": "画面の外観を自分好みに",
-      "showcase_h2": "ウェブサイトにも Mac アプリにも",
-      "showcase_p": "サイトごとにルールを設定できます。自動で明暗を切り替えない Mac アプリには実験的な設定が使えます。",
-      "feature1_h3": "サイトごとの外観ルール",
-      "feature1_p": "サイトごとにシステム連動、元のデザイン、ダーク固定、ライト固定を選ぶか、全体の既定値を設定します。",
-      "feature2_h3": "プライバシーに配慮",
-      "feature2_p": "設定と表示の変更は端末上で処理されます。Dark Light は閲覧データを収集しません。",
-      "feature3_h3": "暗くも明るくも",
-      "feature3_p": "夜は明るいページを暗く、昼は暗いサイトを明るく表示できます。",
-      "feature4_h3": "アプリのテーマ設定",
-      "feature4_badge": "実験的",
-      "feature4_p": "macOS 12.3 以降で、外観が自動で切り替わらない一部のアプリのテーマを設定できます。",
-      "footer_copy": "© 2026 Dark Light.",
-      "footer_author": "作者",
-      "footer_privacy": "プライバシーポリシー",
-      "logo_title": "DARK LIGHT",
-      "badge_force_dark": "ダークモードに固定",
-      "badge_force_light": "ライトモードに固定"
-    }
+    "steps": [
+      "ブラウザのツールバーから Dark Light メニューを開きます。",
+      "既定のモードまたは現在のサイトのモードを選択します。",
+      "ルール管理画面で保存済みの例外を編集します。"
+    ],
+    "desktop_label": "デスクトップ"
   },
   "ko": {
-    "name": "한국어",
-    "choose": "언어 선택",
-    "get": "App Store에서 다운로드",
-    "title": "Dark Light – 웹사이트와 Mac 앱의 화면 모드",
-    "description": "사이트마다 라이트·다크 모드를 지정하고 일부 Mac 앱의 실험적 화면 모드 설정을 사용해 보세요.",
-    "controls": [
-      "이전",
-      "다음",
-      "스크린샷 탐색",
-      "제품 사용 예시"
+    "language": "한국어",
+    "title": "Dark Light – 웹사이트별 라이트 및 다크 모드",
+    "nav_features": "기능",
+    "nav_install": "다운로드",
+    "nav_guides": "가이드",
+    "eyebrow": "웹사이트의 외관을 원하는 대로",
+    "headline": "사이트마다 밝게 또는 어둡게.",
+    "description": "Dark Light로 낮에는 어두운 사이트를 밝게, 밤에는 밝은 페이지를 어둡게 바꾸거나 원래 디자인을 유지할 수 있습니다. 기본 모드와 사이트별 예외를 설정해 보세요.",
+    "cta": "브라우저 선택",
+    "promo_alt": "어두운 웹사이트를 밝은 모드로 전환하는 예시 이미지",
+    "mode_title": "다섯 가지 외관 모드",
+    "mode_intro": "기본 외관을 선택하고 별도 설정이 필요한 사이트에 예외 규칙을 저장하세요.",
+    "mode_note": "브라우저마다 기능이 다르며 Safari의 일부 모드는 Premium이 필요합니다.",
+    "rules_label": "사이트 규칙",
+    "rules_title": "모든 웹사이트에 하나의 테마를 적용할 필요는 없습니다.",
+    "rules_body": "브라우저 도구 막대에서 현재 사이트의 외관을 설정하세요. 필요하면 하위 도메인에도 적용하고 저장한 규칙을 한곳에서 관리할 수 있습니다.",
+    "rules_alt": "개별 웹사이트 규칙을 표시하는 Dark Light 설정 화면",
+    "learn": "Safari 가이드 읽기",
+    "install_title": "Dark Light 설치",
+    "install_intro": "사용 중인 브라우저에 확장 프로그램을 설치하세요.",
+    "safari_text": "무료 버전에서는 최대 3개의 사이트 규칙과 밝게 및 어둡게 강제 모드를 사용할 수 있습니다. Safari Premium은 더 많은 설정, 무제한 규칙, 가져오기 및 내보내기, iCloud 동기화를 제공합니다.",
+    "desktop_text": "확장 프로그램 설정에서 기본 모드와 사이트별 규칙을 지정하고 JSON 형식으로 규칙을 가져오거나 내보낼 수 있습니다.",
+    "premium": "Safari Premium 혜택은 Apple 버전에 해당합니다. 현재 가격과 이용 가능 여부는 스토어를 확인하세요.",
+    "mac_title": "Mac 앱 외관 (실험적 기능)",
+    "mac_body": "macOS 앱에서는 시스템 외관을 따르지 않는 일부 앱의 외관 제어도 시험할 수 있습니다. 웹페이지 스타일 설정과는 별개의 기능입니다.",
+    "privacy_title": "개인정보 보호",
+    "privacy_body": "웹페이지의 외관 처리는 브라우저에서 이루어집니다. Dark Light는 방문 기록을 수집하지 않습니다. 동기화 및 진단 관련 자세한 내용은 개인정보 처리방침을 확인하세요.",
+    "privacy_link": "개인정보 처리방침",
+    "guide_text": "Safari에서 다크 모드만 지원하는 사이트를 밝게 표시하는 방법을 알아보세요.",
+    "modes": [
+      [
+        "밝게 강제",
+        "어두운 페이지를 밝게 표시합니다."
+      ],
+      [
+        "어둡게 강제",
+        "밤에는 밝은 페이지를 어둡게 표시합니다."
+      ],
+      [
+        "시스템 따르기",
+        "기기의 외관 설정에 맞춥니다."
+      ],
+      [
+        "원래 디자인 유지",
+        "사이트의 원래 스타일을 변경하지 않습니다."
+      ],
+      [
+        "시간별 전환",
+        "시간대에 따라 밝은 모드와 어두운 모드를 전환합니다."
+      ]
     ],
-    "text": {
-      "nav_features": "기능",
-      "nav_guides": "가이드",
-      "nav_get_extension": "Dark Light 받기",
-      "hero_h1": "밝게 또는 어둡게, 원하는 대로",
-      "hero_subtitle": "웹사이트와 Mac 앱의 표시 모드를 조정합니다.",
-      "hero_p": "시스템 설정을 따르거나 사이트 디자인을 유지하고, 밝거나 어둡게 고정하세요. 실험적 앱 테마 설정은 자동 전환이 없는 Mac 앱을 위한 기능입니다.",
-      "store_firefox_label": "확장 프로그램 받기:",
-      "cta_bottom_h2": "화면을 원하는 대로",
-      "showcase_h2": "웹사이트와 앱을 읽기 편하게",
-      "showcase_p": "웹사이트별로 규칙을 만드세요. macOS의 실험적 기능은 자동으로 모드가 바뀌지 않는 앱에 도움이 됩니다.",
-      "feature1_h3": "사이트별 규칙",
-      "feature1_p": "사이트마다 시스템에 맞추기, 원래 디자인 유지, 다크 모드 또는 라이트 모드 고정을 선택하거나 전체 기본값을 정하세요.",
-      "feature2_h3": "개인정보 보호",
-      "feature2_p": "설정과 표시 변경은 기기에서 처리되며 Dark Light는 검색 및 방문 데이터를 수집하지 않습니다.",
-      "feature3_h3": "어둡게도 밝게도",
-      "feature3_p": "밤에는 밝은 페이지를 어둡게, 낮에는 어두운 사이트를 밝게 표시합니다.",
-      "feature4_h3": "앱 테마 제어",
-      "feature4_badge": "실험적",
-      "feature4_p": "macOS 12.3 이상에서 자동 전환이 없는 일부 앱의 표시 모드를 정할 수 있습니다.",
-      "footer_copy": "© 2026 Dark Light.",
-      "footer_author": "개발자",
-      "footer_privacy": "개인정보 처리방침",
-      "logo_title": "DARK LIGHT",
-      "badge_force_dark": "다크 모드로 고정",
-      "badge_force_light": "라이트 모드로 고정"
-    }
+    "steps": [
+      "브라우저 도구 막대에서 Dark Light 메뉴를 엽니다.",
+      "기본 모드 또는 현재 사이트의 모드를 선택합니다.",
+      "규칙 관리에서 저장한 예외를 편집합니다."
+    ],
+    "desktop_label": "데스크톱"
   }
 }
