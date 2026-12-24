@@ -49,7 +49,12 @@ for path in paths:
             href=attrs.get('src' if name=='img' else 'href','')
             if href.startswith('/'): get(href)
             if href.startswith('#'): assert any(a.get('id')==href[1:] for t,a in page.tags)
-    assert 'apps.apple.com' in content and 'chromewebstore.google.com' in content and 'addons.mozilla.org' in content
+    hero_downloads=[a['href'] for a in page.get('a') if 'store-button' in a.get('class','').split()]
+    assert hero_downloads==[
+        'https://apps.apple.com/app/dark-light-for-webpages/id6781749180',
+        'https://chromewebstore.google.com/detail/dark-light/jmckaadolajjpcmlciacmdenlfkolnhf',
+        'https://addons.mozilla.org/firefox/addon/dark-light-web-mode/'], (path,hero_downloads)
+    assert not any(a.get('href')=='#install' and 'button' in a.get('class','').split() for a in page.get('a')),path
     assert ('location.replace' in content)==(path=='/')
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls=[el.text for el in ET.fromstring(get('/sitemap.xml')).findall('.//s:loc',ns)]

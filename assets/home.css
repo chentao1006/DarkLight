@@ -8,3 +8,7 @@
 
 .hero>*,.split>*,.platform-grid>*,.final-grid>*{min-width:0}
 h1,h2,h3{overflow-wrap:anywhere}
+
+/* Every supported store is directly accessible from the hero. */
+.store-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.store-actions .store-button{flex-direction:column;gap:4px;min-width:0;padding:12px 8px;min-height:72px}.store-button strong{font-size:1rem;line-height:1.2}.store-button span{font-size:.75rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}.store-button.primary span{color:#fff}
+@media(max-width:360px){.store-actions{gap:6px}.store-actions .store-button{padding:10px 4px}.store-button strong{font-size:.9rem}.store-button span{font-size:.7rem}}
