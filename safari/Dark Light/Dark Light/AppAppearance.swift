@@ -14,7 +14,7 @@ let darkLightLoginItemLaunchArgument = "--darklight-login-item"
 @MainActor
 final class LaunchAtLoginController: ObservableObject {
     static let shared = LaunchAtLoginController()
-    private static let legacyHelperBundleIdentifier = "com.ct106.darklight.LoginItem"
+    private static let helperBundleIdentifier = "com.ct106.darklight.LoginItem"
     private static let legacyEnabledDefaultsKey = "darkLight.legacyLoginItemEnabled"
 
     @Published private(set) var isAvailable = false
@@ -22,7 +22,22 @@ final class LaunchAtLoginController: ObservableObject {
     @Published private(set) var requiresApproval = false
     @Published private(set) var errorMessage: String?
 
+    @available(macOS 13.0, *)
+    private var helper: SMAppService {
+        SMAppService.loginItem(identifier: Self.helperBundleIdentifier)
+    }
+
     private init() {
+        // Only the helper supplies an explicit background launch argument.
+        // Keep the old registration until its replacement is approved.
+        if #available(macOS 13.0, *), SMAppService.mainApp.status == .enabled {
+            do {
+                if helper.status == .notRegistered { try helper.register() }
+                if helper.status == .enabled { try SMAppService.mainApp.unregister() }
+            } catch {
+                errorMessage = error.localizedDescription
+            }
+        }
         refresh()
     }
 
@@ -33,14 +48,15 @@ final class LaunchAtLoginController: ObservableObject {
             return
         }
         isAvailable = true
-        let status = SMAppService.mainApp.status
-        isEnabled = status == .enabled
-        requiresApproval = status == .requiresApproval
+        let status = helper.status
+        let previous = SMAppService.mainApp.status
+        isEnabled = status == .enabled || previous == .enabled
+        requiresApproval = status == .requiresApproval || previous == .requiresApproval
     }
 
     func setEnabled(_ enabled: Bool) {
         guard #available(macOS 13.0, *) else {
-            let didUpdate = SMLoginItemSetEnabled(Self.legacyHelperBundleIdentifier as CFString, enabled)
+            let didUpdate = SMLoginItemSetEnabled(Self.helperBundleIdentifier as CFString, enabled)
             if didUpdate {
                 UserDefaults.standard.set(enabled, forKey: Self.legacyEnabledDefaultsKey)
                 errorMessage = nil
@@ -51,7 +67,7 @@ final class LaunchAtLoginController: ObservableObject {
             return
         }
 
-        let service = SMAppService.mainApp
+        let service = helper
         do {
             if enabled {
                 if service.status == .requiresApproval {
@@ -62,8 +78,13 @@ final class LaunchAtLoginController: ObservableObject {
                         SMAppService.openSystemSettingsLoginItems()
                     }
                 }
-            } else if service.status != .notRegistered {
+            } else if service.status == .enabled || service.status == .requiresApproval {
                 try service.unregister()
+            }
+            let previous = SMAppService.mainApp
+            if (!enabled || service.status == .enabled),
+               previous.status == .enabled || previous.status == .requiresApproval {
+                try previous.unregister()
             }
             errorMessage = nil
         } catch {

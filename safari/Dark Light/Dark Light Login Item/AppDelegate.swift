@@ -19,6 +19,13 @@ final class LoginItemAppDelegate: NSObject, NSApplicationDelegate {
             url.deletingLastPathComponent()
         }
 
+        // Opening an existing instance sends a reopen event instead of argv.
+        if let identifier = Bundle(url: mainAppURL)?.bundleIdentifier,
+           !NSRunningApplication.runningApplications(withBundleIdentifier: identifier).isEmpty {
+            NSApplication.shared.terminate(nil)
+            return
+        }
+
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.activates = false
         configuration.addsToRecentItems = false

@@ -7,6 +7,7 @@
 
 #if os(macOS)
 import Cocoa
+import SafariServices
 import SwiftUI
 
 @main
@@ -34,16 +35,13 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         } else {
             selectedInterfaceLanguage = UserDefaults.standard.string(forKey: interfaceLanguageDefaultsKey)
         }
-        if launchedAsLoginItem {
-            NSApplication.shared.setActivationPolicy(.accessory)
-        }
+        // Stay in the menu bar while Safari resolves the extension state.
+        NSApplication.shared.setActivationPolicy(.accessory)
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         launchedAsLoginItem = launchedAsLoginItem || Self.isLaunchedAsLoginItem
-        if launchedAsLoginItem {
-            NSApplication.shared.setActivationPolicy(.accessory)
-        }
+        LaunchAtLoginController.shared.refresh()
         DailyCheckInScheduler.shared.start()
         AppAppearanceController.shared.start()
         NotificationCenter.default.addObserver(
@@ -53,16 +51,31 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             object: NSUbiquitousKeyValueStore.default
         )
         installStatusItem()
-        if !launchedAsLoginItem {
-            openMainWindow()
-            DispatchQueue.main.async { [weak self] in
-                self?.presentAppThemeControlRecommendationIfNeeded()
+        checkExtensionForLaunch()
+    }
+
+    private var pendingLaunchCheck: UUID?
+
+    private func checkExtensionForLaunch() {
+        let request = UUID()
+        pendingLaunchCheck = request
+        SFSafariExtensionManager.getStateOfSafariExtension(withIdentifier: extensionBundleIdentifier) { [weak self] state, error in
+            let safariError = error as NSError?
+            let needsSetup = state?.isEnabled == false ||
+                (safariError?.domain == SFErrorDomain && safariError?.code == SFErrorCode.noExtensionFound.rawValue)
+            DispatchQueue.main.async {
+                guard let self, self.pendingLaunchCheck == request else { return }
+                self.pendingLaunchCheck = nil
+                guard needsSetup else { return }
+                self.openMainWindow()
+                self.presentAppThemeControlRecommendationIfNeeded()
             }
         }
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
         if PremiumDeepLink.handlesPremiumURL(urls) {
+            openMainWindow()
             PremiumDeepLink.requestOpenPremium()
         }
     }
@@ -82,7 +95,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
         guard !flag else { return true }
-        openMainWindow()
+        checkExtensionForLaunch()
         return false
     }
 
@@ -152,8 +165,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     @objc private func openMainWindow() {
-        // The storyboard has no initial window: background launches must never
-        // create/show it and then race AppKit to hide it again.
+        pendingLaunchCheck = nil
         if mainWindowController == nil {
             mainWindowController = NSStoryboard(name: "Main", bundle: nil)
                 .instantiateController(withIdentifier: "MainWindowController") as? NSWindowController
@@ -165,6 +177,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func showAppThemeControl() {
+        pendingLaunchCheck = nil
         if let appThemeControlWindow {
             appThemeControlWindow.title = localizedProductTitle
             NSApplication.shared.setActivationPolicy(.regular)
