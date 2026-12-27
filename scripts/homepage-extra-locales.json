@@ -56,7 +56,8 @@
       "Choose a default or a mode for the current site.",
       "Open Manage All Rules to edit your saved exceptions."
     ],
-    "desktop_label": "Desktop"
+    "desktop_label": "Desktop",
+    "firefox_label": "Get the Add-on for"
   },
   "zh-Hans": {
     "language": "简体中文",
@@ -115,7 +116,8 @@
       "选择全局默认模式或当前网站的外观。",
       "进入管理所有规则，修改已保存的例外。"
     ],
-    "desktop_label": "桌面浏览器"
+    "desktop_label": "桌面浏览器",
+    "firefox_label": "获取扩展"
   },
   "de": {
     "language": "Deutsch",
@@ -174,7 +176,8 @@
       "Wähle einen Standardmodus oder das Design der aktuellen Website.",
       "Öffne die Regelverwaltung, um gespeicherte Ausnahmen zu bearbeiten."
     ],
-    "desktop_label": "Desktop"
+    "desktop_label": "Desktop",
+    "firefox_label": "Add-on für"
   },
   "es": {
     "language": "Español",
@@ -233,7 +236,8 @@
       "Elige un modo predeterminado o para el sitio actual.",
       "Abre la gestión de reglas para editar las excepciones guardadas."
     ],
-    "desktop_label": "Escritorio"
+    "desktop_label": "Escritorio",
+    "firefox_label": "Complemento para"
   },
   "fr": {
     "language": "Français",
@@ -292,7 +296,8 @@
       "Choisissez un mode par défaut ou pour le site actuel.",
       "Ouvrez la gestion des règles pour modifier vos exceptions."
     ],
-    "desktop_label": "Ordinateur"
+    "desktop_label": "Ordinateur",
+    "firefox_label": "Extension pour"
   },
   "ja": {
     "language": "日本語",
@@ -351,7 +356,8 @@
       "既定のモードまたは現在のサイトのモードを選択します。",
       "ルール管理画面で保存済みの例外を編集します。"
     ],
-    "desktop_label": "デスクトップ"
+    "desktop_label": "デスクトップ",
+    "firefox_label": "アドオンを入手"
   },
   "ko": {
     "language": "한국어",
@@ -410,6 +416,7 @@
       "기본 모드 또는 현재 사이트의 모드를 선택합니다.",
       "규칙 관리에서 저장한 예외를 편집합니다."
     ],
-    "desktop_label": "데스크톱"
+    "desktop_label": "데스크톱",
+    "firefox_label": "부가 기능 받기"
   }
 }
