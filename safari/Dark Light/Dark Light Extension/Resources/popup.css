@@ -284,7 +284,18 @@ label,
 }
 
 .cloud-sync-switch {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   cursor: pointer;
+}
+
+.cloud-sync-switch .master-switch-text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.cloud-sync-switch > .switch {
+  justify-self: end;
 }
 
 .icloud-sync-panel.is-locked .master-switch-text,
