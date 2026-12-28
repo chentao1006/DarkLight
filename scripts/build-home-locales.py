@@ -12,6 +12,7 @@ LOCALES = json.loads(Path(__file__).with_name('homepage-extra-locales.json').rea
 TEMPLATE = Path(__file__).with_suffix('.tmpl').read_text()
 PATHS = {code: '/' if code == 'en' else f'/{code.lower()}/' for code in LOCALES}
 OG = {'en':'en_US','zh-Hans':'zh_CN','de':'de_DE','es':'es_ES','fr':'fr_FR','ja':'ja_JP','ko':'ko_KR'}
+BLOG = json.loads(Path(__file__).with_name('blog-locales.json').read_text())
 ICONS = ['☀','◐','◑','◇','◷']
 HOME_REDIRECT = """<script>
 (function(){
@@ -62,7 +63,7 @@ def generate(lang,d,root=False):
     nav=''.join(f'<a href="{"/en/" if code=="en" else path}" hreflang="{code}" lang="{code}"'+(' aria-current="page"' if code==lang else '')+f'>{esc(LOCALES[code]["language"])}</a>' for code,path in PATHS.items())
     guide='/guides/'+lang.lower()+'/'
     values={k:esc(v) for k,v in d.items() if isinstance(v,str)}
-    values.update(lang=lang,head=seo(lang,d),home=PATHS[lang],guide=guide,article=guide+'force-light-mode-safari/',languages=nav,
+    values.update(blog_path='/blog/'+(lang.lower() if lang in BLOG else 'en')+'/',blog_label=esc(BLOG[lang]['blog'] if lang in BLOG else {'es':'Blog (EN)','fr':'Blog (EN)','ko':'블로그 (EN)'}[lang]),lang=lang,head=seo(lang,d),home=PATHS[lang],guide=guide,article=guide+'force-light-mode-safari/',languages=nav,
        modes='\n'.join(f'<article class="mode"><span aria-hidden="true">{icon}</span><h3>{esc(title)}</h3><p>{esc(body)}</p></article>' for icon,(title,body) in zip(ICONS,d['modes'])),
        steps=''.join(f'<li>{esc(step)}</li>' for step in d['steps']),redirect=(HOME_REDIRECT if root else '')+PICKER_SCRIPT)
     rendered=re.sub(r'@@(\w+)@@',lambda m:values[m[1]],TEMPLATE)
@@ -80,6 +81,7 @@ ET.register_namespace('',ns)
 tree=ET.Element('{'+ns+'}urlset')
 urls=[HOST+path for path in PATHS.values()]
 urls += [HOST+'/'+str(file.relative_to(ROOT).parent)+'/' for file in sorted((ROOT/'guides').glob('**/index.html'))]
+urls += [HOST+'/'+str(file.relative_to(ROOT).parent)+'/' for file in sorted((ROOT/'blog').glob('**/index.html'))]
 for url in urls:
     ET.SubElement(ET.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=url
 ET.indent(tree,space='  ')
