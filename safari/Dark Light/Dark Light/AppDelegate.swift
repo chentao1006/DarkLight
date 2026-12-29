@@ -151,6 +151,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
 
         addMenuItem(to: menu, title: menuText("open"), action: #selector(openMainWindow))
         addMenuItem(to: menu, title: menuText("openAppThemeControl"), action: #selector(openAppThemeControl))
+        // The setup window is normally hidden once Safari is enabled. Keep
+        // Premium and restore purchases reachable from the menu bar as well.
+        let premiumTitle = localizedStrings[menuLanguage]?["proTitle"]
+            ?? "Dark Light Premium"
+        addMenuItem(to: menu, title: premiumTitle, action: #selector(openPremiumDetails))
         menu.addItem(.separator())
         let quitItem = addMenuItem(to: menu, title: menuText("quit"), action: #selector(quit))
         quitItem.keyEquivalent = "q"
@@ -162,6 +167,11 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.target = self
         menu.addItem(item)
         return item
+    }
+
+    @objc private func openPremiumDetails() {
+        openMainWindow()
+        PremiumDeepLink.requestOpenPremium()
     }
 
     @objc private func openMainWindow() {

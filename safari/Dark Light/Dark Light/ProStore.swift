@@ -206,19 +206,28 @@ final class ProStore: ObservableObject {
     }
 
     func refresh() async {
+        await refreshEntitlements()
+        await loadProductIfNeeded()
+    }
+
+    private func refreshEntitlements() async {
+        isPro = await Self.hasUnlockedPro()
+        Self.writeSharedPremiumAccess(isPro)
+    }
+
+    // StoreKit may return an empty array without throwing. Retrying from the
+    // Premium sheet keeps a temporary storefront/network error recoverable.
+    func loadProductIfNeeded() async {
+        guard !isPro, product == nil, !isLoading else { return }
+        #if !DARK_LIGHT_TEST_PREMIUM
         isLoading = true
         defer { isLoading = false }
-
-        #if !DARK_LIGHT_TEST_PREMIUM
         do {
             product = try await Product.products(for: [proProductIdentifier]).first
         } catch {
-            purchaseMessage = "Unable to load purchase information."
+            product = nil
         }
-
         #endif
-        isPro = await Self.hasUnlockedPro()
-        Self.writeSharedPremiumAccess(isPro)
     }
 
     private static func broadcastICloudSyncState(_ enabled: Bool) {
@@ -251,11 +260,13 @@ final class ProStore: ObservableObject {
     }
 
     func purchase() async {
+        guard !isPurchasing, !isPro else { return }
         guard let product else {
-            purchaseMessage = "Purchase is not available yet."
+            purchaseMessage = "purchaseUnavailable"
             return
         }
 
+        purchaseMessage = nil
         isPurchasing = true
         defer { isPurchasing = false }
 
@@ -265,30 +276,32 @@ final class ProStore: ObservableObject {
             case .success(let verification):
                 let transaction = try checkVerified(verification)
                 await transaction.finish()
-                await refresh()
-                purchaseMessage = "Dark Light Premium is unlocked."
+                await refreshEntitlements()
+                purchaseMessage = isPro ? "purchaseUnlocked" : "purchaseIncomplete"
             case .userCancelled:
                 purchaseMessage = nil
             case .pending:
-                purchaseMessage = "Purchase is pending."
+                purchaseMessage = "purchasePending"
             @unknown default:
-                purchaseMessage = "Purchase did not complete."
+                purchaseMessage = "purchaseIncomplete"
             }
         } catch {
-            purchaseMessage = "Purchase failed."
+            purchaseMessage = "purchaseFailed"
         }
     }
 
     func restore() async {
+        guard !isPurchasing else { return }
+        purchaseMessage = nil
         isPurchasing = true
         defer { isPurchasing = false }
 
         do {
             try await AppStore.sync()
-            await refresh()
-            purchaseMessage = isPro ? "Purchases restored." : "No Premium purchase was found."
+            await refreshEntitlements()
+            purchaseMessage = isPro ? "purchaseRestored" : "purchaseNotFound"
         } catch {
-            purchaseMessage = "Restore failed."
+            purchaseMessage = "restoreFailed"
         }
     }
 

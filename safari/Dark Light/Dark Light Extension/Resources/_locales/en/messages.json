@@ -118,7 +118,7 @@
     "message": "Import Rules"
   },
   "buyPremium": {
-    "message": "Buy Premium"
+    "message": "See Premium"
   },
   "proStatusICloudOn": {
     "message": "Premium unlocked. iCloud sync is on."
@@ -127,13 +127,13 @@
     "message": "Premium unlocked. iCloud sync is off."
   },
   "proStatusLocked": {
-    "message": "Free version supports up to 3 site rules. Buy Premium in the Dark Light app to unlock unlimited rules, import/export, and iCloud sync."
+    "message": "Free includes 3 site rules. Premium adds automatic themes, unlimited rules, backup and iCloud sync."
   },
   "proRuleLimitAlert": {
     "message": "Free version supports up to 3 site rules. Unlock Premium for unlimited rules, import/export, and iCloud sync."
   },
   "openPremiumFailed": {
-    "message": "Open Dark Light and buy Premium to unlock this feature."
+    "message": "Could not open Dark Light. Open the app and select Premium."
   },
   "importFailed": {
     "message": "Import failed. Please choose a valid Dark Light JSON file."

@@ -322,6 +322,11 @@ document.addEventListener('DOMContentLoaded', async () => {
         startPremiumAutoRefresh();
         chrome.runtime.sendMessage({ action: 'openPremium' }, (response) => {
             premiumOpenInFlight = false;
+            const runtimeError = chrome.runtime.lastError;
+            if (runtimeError || response?.ok !== true) {
+                stopPremiumAutoRefresh();
+                alert(I18n.getMessage('openPremiumFailed') || 'Could not open Dark Light. Open the app and select Premium.');
+            }
         });
         setTimeout(() => {
             premiumOpenInFlight = false;

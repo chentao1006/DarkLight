@@ -134,5 +134,14 @@
   },
   "importFailed": {
     "message": "有効な Dark Light JSON ファイルを選択してください。"
+  },
+  "proStatusLocked": {
+    "message": "無料版はサイトルール3件まで。Premiumで自動テーマ、無制限ルール、バックアップ、iCloud同期を解放。"
+  },
+  "buyPremium": {
+    "message": "Premiumを見る"
+  },
+  "openPremiumFailed": {
+    "message": "Dark Lightを開けません。アプリを開いてPremiumを選択してください。"
   }
 }

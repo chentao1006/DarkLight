@@ -134,5 +134,14 @@
   },
   "importFailed": {
     "message": "유효한 Dark Light JSON 파일을 선택하세요."
+  },
+  "proStatusLocked": {
+    "message": "무료 버전은 사이트 규칙 3개를 지원합니다. Premium은 자동 테마, 무제한 규칙, 백업, iCloud 동기화를 제공합니다."
+  },
+  "buyPremium": {
+    "message": "Premium 보기"
+  },
+  "openPremiumFailed": {
+    "message": "Dark Light를 열 수 없습니다. 앱을 열고 Premium을 선택하세요."
   }
 }

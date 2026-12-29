@@ -60,12 +60,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark Light is enabled and ready to use in Safari.",
         "statusOffMac": "Dark Light is currently disabled in Safari. You can turn it on in Preferences.",
         "proTitle": "Dark Light Premium",
-        "proIntro": "Upgrade to unlock unlimited website and app theme rules, import and export, and iCloud sync.",
-        "premiumFeatureRules": "Unlimited website and app theme rules",
-        "premiumFeatureImportExport": "Import and export rule backups",
-        "premiumFeatureICloud": "iCloud sync across Safari devices",
+        "proIntro": "Unlock more ways to control your web appearance.",
+        "premiumFeatureModes": "Automatically follow system appearance or a schedule; keep a site’s original design when desired.",
+        "premiumFeatureRules": "Keep a rule for every website, beyond the 3 free rules.",
+        "premiumFeatureImportExport": "Back up your rules and transfer them to another device.",
+        "premiumFeatureICloud": "Keep website rules in sync across Safari devices with iCloud.",
         "proUnlocked": "Premium is unlocked.",
-        "proLocked": "Upgrade once to unlock Premium features.",
+        "proLocked": "One-time purchase · No subscription",
+        "premiumFeatureMacApps": "Set themes for unlimited Mac apps and let them follow the system (experimental).",
+        "proPriceLoading": "Loading price…",
+        "proPriceRetry": "Retry loading price",
+        "purchaseUnavailable": "The App Store price is unavailable. Try again.",
+        "purchaseUnlocked": "Premium is unlocked.",
+        "purchasePending": "Purchase pending Apple approval.",
+        "purchaseIncomplete": "Purchase did not complete. Try again or restore purchases.",
+        "purchaseFailed": "Purchase failed. Please try again.",
+        "purchaseRestored": "Purchases restored.",
+        "purchaseNotFound": "No Premium purchase was found.",
+        "restoreFailed": "Restore failed. Please try again.",
         "proPriceUnavailable": "Purchase unavailable",
         "buyPro": "Buy Premium",
         "restorePurchases": "Restore Purchases",
@@ -102,12 +114,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "暗光已在 Safari 中启用，可以直接使用。",
         "statusOffMac": "暗光当前处于关闭状态。你可以在偏好设置中启用它。",
         "proTitle": "暗光高级版",
-        "proIntro": "升级后可解锁无限网站和应用主题规则、导入导出和 iCloud 同步。",
-        "premiumFeatureRules": "无限网站和应用主题规则",
-        "premiumFeatureImportExport": "导入和导出规则备份",
-        "premiumFeatureICloud": "通过 iCloud 在 Safari 设备之间同步",
+        "proIntro": "解锁更多网页外观控制方式。",
+        "premiumFeatureModes": "随系统或设定时间自动切换网页深浅色，也可保留网站原有设计。",
+        "premiumFeatureRules": "突破免费版 3 条规则限制，为每个网站保留所需外观。",
+        "premiumFeatureImportExport": "备份规则，轻松转移到其他设备。",
+        "premiumFeatureICloud": "通过 iCloud 在 Safari 设备间自动同步网站规则。",
         "proUnlocked": "高级版已解锁。",
-        "proLocked": "一次购买即可解锁高级版功能。",
+        "proLocked": "一次购买，无需订阅",
+        "premiumFeatureMacApps": "为无限个 Mac 应用设置主题，并随系统自动切换（实验性）。",
+        "proPriceLoading": "正在加载价格…",
+        "proPriceRetry": "重新加载价格",
+        "purchaseUnavailable": "暂时无法获取 App Store 价格，请重试。",
+        "purchaseUnlocked": "高级版已解锁。",
+        "purchasePending": "购买正在等待 Apple 确认。",
+        "purchaseIncomplete": "购买未完成，请重试或恢复购买。",
+        "purchaseFailed": "购买失败，请重试。",
+        "purchaseRestored": "购买已恢复。",
+        "purchaseNotFound": "未找到高级版购买记录。",
+        "restoreFailed": "恢复购买失败，请重试。",
         "proPriceUnavailable": "暂不可购买",
         "buyPro": "购买高级版",
         "restorePurchases": "恢复购买",
@@ -144,12 +168,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark LightはSafariで有効になっており、すぐに使用できます。",
         "statusOffMac": "Dark Lightは現在Safariで無効になっています。環境設定で有効にすることができます。",
         "proTitle": "Dark Light Premium",
-        "proIntro": "アップグレードすると、無制限のサイトルールとアプリテーマ、インポートとエクスポート、iCloud同期を利用できます。",
-        "premiumFeatureRules": "無制限のサイトルールとアプリテーマ",
-        "premiumFeatureImportExport": "ルールバックアップのインポートとエクスポート",
-        "premiumFeatureICloud": "Safariデバイス間のiCloud同期",
+        "proIntro": "ウェブの表示をもっと自由に。",
+        "premiumFeatureModes": "システムや時刻に合わせて自動切替。サイト本来のデザインも維持。",
+        "premiumFeatureRules": "無料版の3件を超えて、サイトごとのルールを保存。",
+        "premiumFeatureImportExport": "ルールをバックアップし、別のデバイスに移行。",
+        "premiumFeatureICloud": "iCloudでSafariデバイス間のサイトルールを同期。",
         "proUnlocked": "Premiumはロック解除済みです。",
-        "proLocked": "一度の購入でPremium機能をロック解除できます。",
+        "proLocked": "買い切り・サブスクリプション不要",
+        "premiumFeatureMacApps": "Macアプリのテーマを無制限に設定し、システムに連動（実験的）。",
+        "proPriceLoading": "価格を読み込み中…",
+        "proPriceRetry": "価格を再読み込み",
+        "purchaseUnavailable": "App Storeの価格を取得できません。再試行してください。",
+        "purchaseUnlocked": "Premiumが解除されました。",
+        "purchasePending": "Appleの承認待ちです。",
+        "purchaseIncomplete": "購入が完了しませんでした。再試行するか購入を復元してください。",
+        "purchaseFailed": "購入に失敗しました。再試行してください。",
+        "purchaseRestored": "購入を復元しました。",
+        "purchaseNotFound": "Premiumの購入が見つかりませんでした。",
+        "restoreFailed": "復元に失敗しました。再試行してください。",
         "proPriceUnavailable": "購入できません",
         "buyPro": "Premiumを購入",
         "restorePurchases": "購入を復元",
@@ -183,12 +219,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark Light가 Safari에서 활성화되어 바로 사용할 수 있습니다.",
         "statusOffMac": "Dark Light가 현재 Safari에서 비활성화되어 있습니다. 환경설정에서 켤 수 있습니다.",
         "proTitle": "Dark Light Premium",
-        "proIntro": "업그레이드하면 무제한 사이트 규칙과 앱 테마, 가져오기와 내보내기, iCloud 동기화를 사용할 수 있습니다.",
-        "premiumFeatureRules": "무제한 사이트 규칙과 앱 테마",
-        "premiumFeatureImportExport": "규칙 백업 가져오기 및 내보내기",
-        "premiumFeatureICloud": "Safari 기기 간 iCloud 동기화",
+        "proIntro": "웹 화면을 더 자유롭게 제어하세요.",
+        "premiumFeatureModes": "시스템이나 시간에 따라 자동으로 전환하고 사이트 원래 디자인을 유지하세요.",
+        "premiumFeatureRules": "무료 규칙 3개 제한 없이 사이트별 규칙을 저장하세요.",
+        "premiumFeatureImportExport": "규칙을 백업하고 다른 기기로 옮기세요.",
+        "premiumFeatureICloud": "iCloud로 Safari 기기 간 사이트 규칙을 동기화하세요.",
         "proUnlocked": "Premium이 잠금 해제되었습니다.",
-        "proLocked": "한 번 구매하면 Premium 기능을 잠금 해제할 수 있습니다.",
+        "proLocked": "일회성 구매 · 구독 없음",
+        "premiumFeatureMacApps": "Mac 앱 테마를 무제한으로 설정하고 시스템에 맞춰 전환하세요(실험적).",
+        "proPriceLoading": "가격 불러오는 중…",
+        "proPriceRetry": "가격 다시 불러오기",
+        "purchaseUnavailable": "App Store 가격을 불러올 수 없습니다. 다시 시도하세요.",
+        "purchaseUnlocked": "Premium이 잠금 해제되었습니다.",
+        "purchasePending": "Apple의 승인을 기다리고 있습니다.",
+        "purchaseIncomplete": "구매가 완료되지 않았습니다. 다시 시도하거나 구매를 복원하세요.",
+        "purchaseFailed": "구매에 실패했습니다. 다시 시도하세요.",
+        "purchaseRestored": "구매가 복원되었습니다.",
+        "purchaseNotFound": "Premium 구매 내역이 없습니다.",
+        "restoreFailed": "복원에 실패했습니다. 다시 시도하세요.",
         "proPriceUnavailable": "구매할 수 없음",
         "buyPro": "Premium 구매",
         "restorePurchases": "구매 복원",
@@ -222,12 +270,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark Light está habilitado y listo para usarse en Safari.",
         "statusOffMac": "Dark Light está actualmente deshabilitado en Safari. Puedes activarlo en Preferencias.",
         "proTitle": "Dark Light Premium",
-        "proIntro": "Actualiza para desbloquear reglas ilimitadas para sitios y temas de apps, importación y exportación y sincronización con iCloud.",
-        "premiumFeatureRules": "Reglas ilimitadas para sitios y temas de apps",
-        "premiumFeatureImportExport": "Importar y exportar copias de seguridad de reglas",
-        "premiumFeatureICloud": "Sincronización de iCloud entre dispositivos Safari",
+        "proIntro": "Desbloquea más opciones para controlar la apariencia web.",
+        "premiumFeatureModes": "Sigue automáticamente el sistema o un horario y conserva el diseño original cuando quieras.",
+        "premiumFeatureRules": "Supera el límite de 3 reglas gratuitas y guarda reglas para cada sitio.",
+        "premiumFeatureImportExport": "Haz copias de seguridad de tus reglas y llévalas a otro dispositivo.",
+        "premiumFeatureICloud": "Sincroniza las reglas entre dispositivos Safari con iCloud.",
         "proUnlocked": "Premium está desbloqueado.",
-        "proLocked": "Actualiza una vez para desbloquear las funciones Premium.",
+        "proLocked": "Pago único · Sin suscripción",
+        "premiumFeatureMacApps": "Configura temas para apps Mac sin límite y sigue el sistema (experimental).",
+        "proPriceLoading": "Cargando precio…",
+        "proPriceRetry": "Volver a cargar el precio",
+        "purchaseUnavailable": "El precio de App Store no está disponible. Inténtalo de nuevo.",
+        "purchaseUnlocked": "Premium desbloqueado.",
+        "purchasePending": "Compra pendiente de aprobación de Apple.",
+        "purchaseIncomplete": "Compra sin completar. Reintenta o restaura compras.",
+        "purchaseFailed": "No se pudo comprar. Inténtalo de nuevo.",
+        "purchaseRestored": "Compras restauradas.",
+        "purchaseNotFound": "No se encontró una compra Premium.",
+        "restoreFailed": "No se pudo restaurar. Inténtalo de nuevo.",
         "proPriceUnavailable": "Compra no disponible",
         "buyPro": "Comprar Premium",
         "restorePurchases": "Restaurar compras",
@@ -261,12 +321,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark Light est activé et prêt à être utilisé dans Safari.",
         "statusOffMac": "Dark Light est actuellement désactivé dans Safari. Vous pouvez l\'activer dans les Préférences.",
         "proTitle": "Dark Light Premium",
-        "proIntro": "Passez à Premium pour débloquer des règles de site et des thèmes d’app illimités, l'importation et l'exportation, et la synchronisation iCloud.",
-        "premiumFeatureRules": "Règles de site et thèmes d’app illimités",
-        "premiumFeatureImportExport": "Importation et exportation des sauvegardes de règles",
-        "premiumFeatureICloud": "Synchronisation iCloud entre appareils Safari",
+        "proIntro": "Débloquez davantage de réglages d’apparence web.",
+        "premiumFeatureModes": "Suivez automatiquement le système ou un horaire, et gardez le design d’origine si souhaité.",
+        "premiumFeatureRules": "Dépassez les 3 règles gratuites et enregistrez une règle pour chaque site.",
+        "premiumFeatureImportExport": "Sauvegardez vos règles et transférez-les vers un autre appareil.",
+        "premiumFeatureICloud": "Synchronisez vos règles entre appareils Safari avec iCloud.",
         "proUnlocked": "Premium est débloqué.",
-        "proLocked": "Achetez une fois pour débloquer les fonctions Premium.",
+        "proLocked": "Achat unique · Sans abonnement",
+        "premiumFeatureMacApps": "Thèmes pour un nombre illimité d’apps Mac et suivi du système (expérimental).",
+        "proPriceLoading": "Chargement du prix…",
+        "proPriceRetry": "Recharger le prix",
+        "purchaseUnavailable": "Le prix App Store est indisponible. Réessayez.",
+        "purchaseUnlocked": "Premium est débloqué.",
+        "purchasePending": "Achat en attente de validation Apple.",
+        "purchaseIncomplete": "Achat non terminé. Réessayez ou restaurez vos achats.",
+        "purchaseFailed": "Échec de l’achat. Réessayez.",
+        "purchaseRestored": "Achats restaurés.",
+        "purchaseNotFound": "Aucun achat Premium trouvé.",
+        "restoreFailed": "Échec de la restauration. Réessayez.",
         "proPriceUnavailable": "Achat indisponible",
         "buyPro": "Acheter Premium",
         "restorePurchases": "Restaurer les achats",
@@ -300,12 +372,24 @@ let localizedStrings: [String: [String: String]] = [
         "statusOnPreferences": "Dark Light ist in Safari aktiviert und einsatzbereit.",
         "statusOffMac": "Dark Light ist derzeit in Safari deaktiviert. Sie können es in den Einstellungen einschalten.",
         "proTitle": "Dark Light Premium",
-        "proIntro": "Mit dem Upgrade schalten Sie unbegrenzte Website-Regeln und App-Themen, Import und Export sowie iCloud-Sync frei.",
-        "premiumFeatureRules": "Unbegrenzte Website-Regeln und App-Themen",
-        "premiumFeatureImportExport": "Regelsicherungen importieren und exportieren",
-        "premiumFeatureICloud": "iCloud-Sync zwischen Safari-Geräten",
+        "proIntro": "Mehr Möglichkeiten zur Steuerung des Website-Erscheinungsbilds.",
+        "premiumFeatureModes": "Automatisch dem System oder Zeitplan folgen und bei Bedarf das Originaldesign behalten.",
+        "premiumFeatureRules": "Speichere Regeln für jede Website, über die 3 kostenlosen Regeln hinaus.",
+        "premiumFeatureImportExport": "Sichere Regeln und übertrage sie auf andere Geräte.",
+        "premiumFeatureICloud": "Synchronisiere Website-Regeln über iCloud auf Safari-Geräten.",
         "proUnlocked": "Premium ist freigeschaltet.",
-        "proLocked": "Einmal upgraden, um Premium-Funktionen freizuschalten.",
+        "proLocked": "Einmalkauf · Kein Abo",
+        "premiumFeatureMacApps": "Themes für unbegrenzt viele Mac-Apps und automatische Systemanpassung (experimentell).",
+        "proPriceLoading": "Preis wird geladen…",
+        "proPriceRetry": "Preis erneut laden",
+        "purchaseUnavailable": "App-Store-Preis nicht verfügbar. Bitte erneut versuchen.",
+        "purchaseUnlocked": "Premium ist freigeschaltet.",
+        "purchasePending": "Kauf wartet auf Bestätigung durch Apple.",
+        "purchaseIncomplete": "Kauf nicht abgeschlossen. Erneut versuchen oder Käufe wiederherstellen.",
+        "purchaseFailed": "Kauf fehlgeschlagen. Bitte erneut versuchen.",
+        "purchaseRestored": "Käufe wiederhergestellt.",
+        "purchaseNotFound": "Kein Premium-Kauf gefunden.",
+        "restoreFailed": "Wiederherstellung fehlgeschlagen. Bitte erneut versuchen.",
         "proPriceUnavailable": "Kauf nicht verfügbar",
         "buyPro": "Premium kaufen",
         "restorePurchases": "Käufe wiederherstellen",
@@ -832,11 +916,11 @@ struct PremiumDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     
     private var featureKeys: [String] {
-        [
-            "premiumFeatureRules",
-            "premiumFeatureImportExport",
-            "premiumFeatureICloud"
-        ]
+        var keys = ["premiumFeatureModes", "premiumFeatureRules", "premiumFeatureImportExport", "premiumFeatureICloud"]
+        #if os(macOS)
+        keys.insert("premiumFeatureMacApps", at: 2)
+        #endif
+        return keys
     }
     
     var body: some View {
@@ -846,7 +930,7 @@ struct PremiumDetailsView: View {
                     Text(viewModel.t("proTitle"))
                         .font(.title2)
                         .fontWeight(.semibold)
-                    Text(proStore.isPro ? viewModel.t("proUnlocked") : viewModel.t("proLocked"))
+                    Text(proStore.isPro ? viewModel.t("proUnlocked") : viewModel.t(proStore.product?.type == .nonConsumable ? "proLocked" : "proIntro"))
                         .font(.subheadline)
                         .foregroundColor(proStore.isPro ? .green : .secondary)
                 }
@@ -859,10 +943,6 @@ struct PremiumDetailsView: View {
                 .buttonStyle(.borderless)
             }
             
-            Text(viewModel.t("proIntro"))
-                .font(.body)
-                .foregroundColor(.secondary)
-                .fixedSize(horizontal: false, vertical: true)
             
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(featureKeys, id: \.self) { key in
@@ -888,26 +968,43 @@ struct PremiumDetailsView: View {
                 }
                 .toggleStyle(.switch)
             } else {
-                HStack(spacing: 12) {
-                    Button(action: {
-                        Task { await proStore.purchase() }
-                    }) {
-                        Text(proStore.product == nil ? viewModel.t("proPriceUnavailable") : "\(viewModel.t("buyPro")) \(proStore.product?.displayPrice ?? "")")
+                VStack(alignment: .leading, spacing: 12) {
+                    if proStore.isLoading || proStore.isPurchasing {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                            if proStore.isLoading {
+                                Text(viewModel.t("proPriceLoading"))
+                            }
+                        }
+                    } else if let product = proStore.product {
+                        Button(action: {
+                            Task { await proStore.purchase() }
+                        }) {
+                            Text("\(viewModel.t("buyPro")) · \(product.displayPrice)")
+                                .frame(maxWidth: .infinity)
+                        }
+                        .buttonStyle(.borderedProminent)
+                        .controlSize(.large)
+                    } else {
+                        Text(viewModel.t("purchaseUnavailable"))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                        Button(viewModel.t("proPriceRetry")) {
+                            Task { await proStore.loadProductIfNeeded() }
+                        }
+                        .buttonStyle(.bordered)
                     }
-                    .keyboardShortcut(.defaultAction)
-                    .disabled(proStore.product == nil || proStore.isPurchasing)
-                    
-                    Button(action: {
+
+                    Button(viewModel.t("restorePurchases")) {
                         Task { await proStore.restore() }
-                    }) {
-                        Text(viewModel.t("restorePurchases"))
                     }
+                    .buttonStyle(.borderless)
                     .disabled(proStore.isPurchasing)
                 }
             }
             
             if let message = proStore.purchaseMessage {
-                Text(message)
+                Text(viewModel.t(message))
                     .font(.caption)
                     .foregroundColor(.secondary)
             }
@@ -915,6 +1012,7 @@ struct PremiumDetailsView: View {
         .padding(24)
         .onAppear {
             proStore.refreshICloudSyncEnabled()
+            Task { await proStore.loadProductIfNeeded() }
         }
         #if os(macOS)
         .frame(width: 460, alignment: .leading)

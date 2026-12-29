@@ -134,5 +134,14 @@
   },
   "importFailed": {
     "message": "Selecciona un archivo JSON válido de Dark Light."
+  },
+  "proStatusLocked": {
+    "message": "Gratis: 3 reglas de sitio. Premium añade temas automáticos, reglas ilimitadas, copias e iCloud."
+  },
+  "buyPremium": {
+    "message": "Ver Premium"
+  },
+  "openPremiumFailed": {
+    "message": "No se pudo abrir Dark Light. Abre la app y selecciona Premium."
   }
 }

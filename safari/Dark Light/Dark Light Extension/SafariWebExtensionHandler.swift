@@ -326,8 +326,8 @@ class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
         }
 
         #if os(macOS)
-        NSWorkspace.shared.open(url)
-        return ["ok": true]
+        let opened = NSWorkspace.shared.open(url)
+        return opened ? ["ok": true] : ["ok": false, "error": "openURLFailed"]
         #else
         return await withCheckedContinuation { continuation in
             context.open(url) { success in

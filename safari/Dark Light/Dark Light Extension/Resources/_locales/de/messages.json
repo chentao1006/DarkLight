@@ -134,5 +134,14 @@
   },
   "importFailed": {
     "message": "Bitte eine gültige Dark Light JSON-Datei auswählen."
+  },
+  "proStatusLocked": {
+    "message": "Gratis: 3 Website-Regeln. Premium bietet automatische Themes, unbegrenzte Regeln, Backups und iCloud-Sync."
+  },
+  "buyPremium": {
+    "message": "Premium ansehen"
+  },
+  "openPremiumFailed": {
+    "message": "Dark Light konnte nicht geöffnet werden. Öffne die App und wähle Premium."
   }
 }

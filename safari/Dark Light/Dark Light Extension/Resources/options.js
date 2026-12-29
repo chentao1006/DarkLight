@@ -273,7 +273,7 @@ function renderProControls() {
       ? I18n.getMessage('proStatusICloudOn') || 'Premium unlocked. iCloud sync is on.'
       : I18n.getMessage('proStatusICloudOff') || 'Premium unlocked. iCloud sync is off.';
   } else {
-    proStatus.textContent = I18n.getMessage('proStatusLocked') || `Free version supports up to ${FREE_RULE_LIMIT} site rules. Buy Premium in the Dark Light app to unlock unlimited rules, import/export, and iCloud sync.`;
+    proStatus.textContent = I18n.getMessage('proStatusLocked') || `Free includes ${FREE_RULE_LIMIT} site rules. Premium adds automatic themes, unlimited rules, backup and iCloud sync.`;
   }
 
   iCloudSync.checked = entitlements.iCloudSyncEnabled;
@@ -503,6 +503,11 @@ function openPremium() {
   startPremiumAutoRefresh();
   chrome.runtime.sendMessage({ action: 'openPremium' }, (response) => {
     premiumOpenInFlight = false;
+    const runtimeError = chrome.runtime.lastError;
+    if (runtimeError || response?.ok !== true) {
+        stopPremiumAutoRefresh();
+        alert(I18n.getMessage('openPremiumFailed') || 'Could not open Dark Light. Open the app and select Premium.');
+    }
   });
   setTimeout(() => {
     premiumOpenInFlight = false;
