@@ -3,6 +3,7 @@
 from html import escape
 from pathlib import Path
 import json
+from share_metadata import ICON, with_share_metadata
 import re
 import xml.etree.ElementTree as ET
 
@@ -11,7 +12,6 @@ HOST = 'https://darklight.ct106.com'
 LOCALES = json.loads(Path(__file__).with_name('homepage-extra-locales.json').read_text())
 TEMPLATE = Path(__file__).with_suffix('.tmpl').read_text()
 PATHS = {code: '/' if code == 'en' else f'/{code.lower()}/' for code in LOCALES}
-OG = {'en':'en_US','zh-Hans':'zh_CN','de':'de_DE','es':'es_ES','fr':'fr_FR','ja':'ja_JP','ko':'ko_KR'}
 BLOG = json.loads(Path(__file__).with_name('blog-locales.json').read_text())
 ICONS = ['☀','◐','◑','◇','◷']
 HOME_REDIRECT = """<script>
@@ -44,17 +44,12 @@ def tag(name,value,prop='name'):
     return f'<meta {prop}="{name}" content="{esc(value)}">'
 def seo(lang,d):
     url=HOST+PATHS[lang]
-    image=HOST+'/assets/promo_1280x800.png'
+    image=ICON
     parts=[f'<title>{esc(d["title"])}</title>',tag('description',d['description']),
         f'<link rel="canonical" href="{url}">']
     for code,path in PATHS.items():
         parts.append(f'<link rel="alternate" hreflang="{code}" href="{HOST+path}">')
     parts.append(f'<link rel="alternate" hreflang="x-default" href="{HOST}/">')
-    for k,v in {'type':'website','site_name':'Dark Light','title':d['title'],'description':d['description'],'url':url,'image':image,'image:width':1280,'image:height':800,'image:alt':d['promo_alt'],'locale':OG[lang]}.items():
-        parts.append(tag('og:'+k,v,'property'))
-    parts.extend(tag('og:locale:alternate',val,'property') for code,val in OG.items() if code!=lang)
-    for k,v in {'card':'summary_large_image','title':d['title'],'description':d['description'],'image':image,'image:alt':d['promo_alt']}.items():
-        parts.append(tag('twitter:'+k,v))
     schema={'@context':'https://schema.org','@type':'SoftwareApplication','name':'Dark Light','url':url,'description':d['description'],'applicationCategory':'UtilitiesApplication','operatingSystem':'macOS, iOS, iPadOS, Chrome, Firefox','inLanguage':lang,'image':image}
     parts.append('<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<','\\u003c')+'</script>')
     return '\n'.join(parts)
@@ -67,6 +62,7 @@ def generate(lang,d,root=False):
        modes='\n'.join(f'<article class="mode"><span aria-hidden="true">{icon}</span><h3>{esc(title)}</h3><p>{esc(body)}</p></article>' for icon,(title,body) in zip(ICONS,d['modes'])),
        steps=''.join(f'<li>{esc(step)}</li>' for step in d['steps']),redirect=(HOME_REDIRECT if root else '')+PICKER_SCRIPT)
     rendered=re.sub(r'@@(\w+)@@',lambda m:values[m[1]],TEMPLATE)
+    rendered=with_share_metadata(rendered, '/' if root else '/'+lang.lower()+'/')
     assert '@@' not in rendered
     target=ROOT/('index.html' if root else lang.lower()+'/index.html')
     target.parent.mkdir(parents=True,exist_ok=True)
