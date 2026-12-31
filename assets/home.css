@@ -14,7 +14,7 @@ h1,h2,h3{overflow-wrap:anywhere}
 .store-badge{display:inline-flex;align-items:center;text-decoration:none;transition:opacity .15s ease}
 .store-badge:hover,.store-badge-firefox:hover{text-decoration:none;opacity:.86}
 .store-badge img{height:44px;width:auto;max-width:100%;display:block}
-.store-badge-chrome img{border:1px solid #d0d0d0;border-radius:5px}
+
 .store-badge-firefox{height:44px;display:inline-flex;align-items:center;gap:8px;background:#20123a;color:#fff;border-radius:7px;padding:0 12px;text-decoration:none;white-space:nowrap;font-size:12px;line-height:1.15;transition:opacity .15s ease}
 .store-badge-firefox img{width:26px;height:26px;flex-shrink:0}
 .store-badge-firefox>span{display:flex;flex-direction:column}

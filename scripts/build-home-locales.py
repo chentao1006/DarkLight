@@ -23,21 +23,20 @@ HOME_REDIRECT = """<script>
     if (s === 'zh' || s.startsWith('zh-')) return 'zh-Hans';
     return Object.keys(paths).find(c=>c.toLowerCase()===s) || Object.keys(paths).find(c=>c.toLowerCase()===s.split('-')[0]);
   };
-  let query = normalize(new URLSearchParams(location.search).get('lang'));
+  const url = new URL(location.href);
+  let query = normalize(url.searchParams.get('lang'));
   let saved;
   try {
-    saved = normalize(localStorage.getItem('homepage-language') || localStorage.getItem('lang'));
-    if(query) localStorage.setItem('homepage-language',query);
+    saved = normalize(localStorage.getItem('dark-light-user-language-v2'));
   } catch(e) {}
-  let preferred=query || saved || (navigator.languages || [navigator.language]).map(normalize).find(Boolean);
-  if (preferred && preferred !== 'en') location.replace(paths[preferred]+location.hash);
+  const preferences = navigator.languages?.length ? navigator.languages : [navigator.language];
+  const preferred=query || saved || Array.from(preferences).map(normalize).find(Boolean) || 'en';
+  if (query || preferred !== 'en') {
+    if (query) url.searchParams.delete('lang');
+    location.replace((preferred==='en'?'/en/':paths[preferred])+url.search+url.hash);
+  }
 })();
 </script>""".replace('PATHS',json.dumps(PATHS,ensure_ascii=False))
-PICKER_SCRIPT = """<script>
-document.querySelectorAll('.language-list a').forEach(a=>a.addEventListener('click',()=>{
-  try { localStorage.setItem('homepage-language',a.hreflang); } catch(e) {}
-}));
-</script>"""
 def esc(v):
     return escape(str(v),quote=True)
 def tag(name,value,prop='name'):
@@ -60,7 +59,7 @@ def generate(lang,d,root=False):
     values={k:esc(v) for k,v in d.items() if isinstance(v,str)}
     values.update(language_label={'en': 'Language', 'zh-Hans': '语言', 'zh-Hant': '語言', 'ja': '言語', 'ko': '언어', 'de': 'Sprache', 'es': 'Idioma', 'fr': 'Langue', 'it': 'Lingua', 'pt-BR': 'Idioma'}[lang],blog_path='/blog/'+(lang.lower() if lang in BLOG else 'en')+'/',blog_label=esc(BLOG[lang]['blog'] if lang in BLOG else {'es':'Blog (EN)','fr':'Blog (EN)','ko':'블로그 (EN)'}[lang]),lang=lang,head=seo(lang,d),home=PATHS[lang],guide=guide,article=guide+'force-light-mode-safari/',languages=nav,
        modes='\n'.join(f'<article class="mode"><span aria-hidden="true">{icon}</span><h3>{esc(title)}</h3><p>{esc(body)}</p></article>' for icon,(title,body) in zip(ICONS,d['modes'])),
-       steps=''.join(f'<li>{esc(step)}</li>' for step in d['steps']),redirect=(HOME_REDIRECT if root else '')+PICKER_SCRIPT)
+       steps=''.join(f'<li>{esc(step)}</li>' for step in d['steps']),redirect=(HOME_REDIRECT if root else ''), apple_badge='/assets/app-store-badge-zh-cn.svg' if lang=='zh-Hans' else '/assets/app_store.png', apple_alt='在 App Store 下载' if lang=='zh-Hans' else 'Download on the App Store', apple_width='108.85157' if lang=='zh-Hans' else '600', apple_height='40' if lang=='zh-Hans' else '178', chrome_alt='在 Chrome 网上应用店中获取' if lang=='zh-Hans' else 'Available in the Chrome Web Store', firefox_alt='获取 Firefox 扩展' if lang=='zh-Hans' else 'Get the Add-on for Firefox')
     rendered=re.sub(r'@@(\w+)@@',lambda m:values[m[1]],TEMPLATE)
     rendered=with_share_metadata(rendered, '/' if root else '/'+lang.lower()+'/')
     assert '@@' not in rendered

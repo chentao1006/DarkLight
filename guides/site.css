@@ -86,3 +86,7 @@
 .guide-language .language-list a { display:block; font-size:.88rem; color:var(--text); text-decoration:none; padding:.35rem .65rem; border-radius:6px; }
 .guide-language .language-list a[aria-current],.guide-language .language-list a:hover,.guide-language .language-list a:focus-visible { color:var(--guide-accent); background:var(--guide-surface); }
 @media(max-width:760px){.guide-language{order:2}.links{order:3}}
+
+/* Official, unmodified store badge replaces the text-only download link. */
+.guide-store-badge {display:inline-flex;align-items:center;text-decoration:none}
+.guide-store-badge img {display:block;width:auto;height:40px;max-width:100%}
