@@ -7,6 +7,7 @@ from urllib.request import urlopen
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 import json, subprocess, hashlib, xml.etree.ElementTree as ET
+from store_badges import APPLE_BADGES, CHROME_LABELS
 
 ROOT=Path(__file__).resolve().parent.parent
 HOST='https://darklight.ct106.com'
@@ -54,7 +55,11 @@ for path in paths:
         'https://apps.apple.com/app/dark-light-for-webpages/id6781749180',
         'https://chromewebstore.google.com/detail/dark-light/jmckaadolajjpcmlciacmdenlfkolnhf',
         'https://addons.mozilla.org/firefox/addon/dark-light-web-mode/'], (path,hero_downloads)
-    assert all(len([a for a in page.get('img') if a.get('src')==src])==2 for src in (('/assets/app-store-badge-zh-cn.svg?v=6658570-site' if path=='/zh-hans/' else '/assets/app_store.png'),'/assets/chrome-web-store-badge.png?v=6658570-site','/assets/firefox.png')),path
+    lang=page.get('html')[0]['lang']
+    apple_src,apple_alt,*_=APPLE_BADGES[lang]
+    assert all(len([a for a in page.get('img') if a.get('src')==src])==2 for src in (apple_src,'/assets/chrome-web-store-badge.png?v=6658570-site','/assets/firefox.png')),path
+    assert all(a['alt']==apple_alt for a in page.get('img') if a.get('src')==apple_src)
+    assert all(a['alt']==CHROME_LABELS[lang] for a in page.get('img') if 'chrome-web-store-badge' in a.get('src',''))
     assert not any(a.get('href')=='#install' and 'button' in a.get('class','').split() for a in page.get('a')),path
     assert ('location.replace' in content)==(path=='/')
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
@@ -63,6 +68,12 @@ assert len(urls)==29 and len(set(urls))==len(urls) and HOST+'/en/' not in urls
 for url in urls:
     path=urlparse(url).path
     content=get(path).decode()
+    if path.startswith('/guides/'):
+        page=Page(content)
+        lang=page.get('html')[0]['lang']
+        apple_src,apple_alt,*_=APPLE_BADGES[lang]
+        assert len([a for a in page.get('img') if a.get('src')==apple_src and a.get('alt')==apple_alt])==1,path
+        get(apple_src)
     if path.startswith('/blog/'):
         page=Page(content)
         assert len(page.get('h1'))==1

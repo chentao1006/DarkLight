@@ -28,9 +28,9 @@
 
 ## 安装方法
 
-[![Download on the App Store](assets/app_store.png)](https://apps.apple.com/us/app/dark-light-for-webpages/id6781749180)
-[![Available in the Chrome Web Store](assets/chrome-web-store-badge.png)](https://chromewebstore.google.com/detail/dark-light/jmckaadolajjpcmlciacmdenlfkolnhf)
-[![Get the Firefox Add-on](assets/firefox.png)](https://addons.mozilla.org/zh-CN/firefox/addon/dark-light-web-mode/)
+[![在 App Store 下载](assets/app-store-badge-zh-cn.svg)](https://apps.apple.com/us/app/dark-light-for-webpages/id6781749180)
+[![在 Chrome 网上应用店中获取](assets/chrome-web-store-badge.png)](https://chromewebstore.google.com/detail/dark-light/jmckaadolajjpcmlciacmdenlfkolnhf)
+[![获取 Firefox 扩展](assets/firefox.png)](https://addons.mozilla.org/zh-CN/firefox/addon/dark-light-web-mode/)
 
 ## 截图预览
 
