@@ -58,7 +58,7 @@ def generate(lang,d,root=False):
     nav=''.join(f'<a href="{"/en/" if code=="en" else path}" hreflang="{code}" lang="{code}"'+(' aria-current="page"' if code==lang else '')+f'>{esc(LOCALES[code]["language"])}</a>' for code,path in PATHS.items())
     guide='/guides/'+lang.lower()+'/'
     values={k:esc(v) for k,v in d.items() if isinstance(v,str)}
-    values.update(blog_path='/blog/'+(lang.lower() if lang in BLOG else 'en')+'/',blog_label=esc(BLOG[lang]['blog'] if lang in BLOG else {'es':'Blog (EN)','fr':'Blog (EN)','ko':'블로그 (EN)'}[lang]),lang=lang,head=seo(lang,d),home=PATHS[lang],guide=guide,article=guide+'force-light-mode-safari/',languages=nav,
+    values.update(language_label={'en': 'Language', 'zh-Hans': '语言', 'zh-Hant': '語言', 'ja': '言語', 'ko': '언어', 'de': 'Sprache', 'es': 'Idioma', 'fr': 'Langue', 'it': 'Lingua', 'pt-BR': 'Idioma'}[lang],blog_path='/blog/'+(lang.lower() if lang in BLOG else 'en')+'/',blog_label=esc(BLOG[lang]['blog'] if lang in BLOG else {'es':'Blog (EN)','fr':'Blog (EN)','ko':'블로그 (EN)'}[lang]),lang=lang,head=seo(lang,d),home=PATHS[lang],guide=guide,article=guide+'force-light-mode-safari/',languages=nav,
        modes='\n'.join(f'<article class="mode"><span aria-hidden="true">{icon}</span><h3>{esc(title)}</h3><p>{esc(body)}</p></article>' for icon,(title,body) in zip(ICONS,d['modes'])),
        steps=''.join(f'<li>{esc(step)}</li>' for step in d['steps']),redirect=(HOME_REDIRECT if root else '')+PICKER_SCRIPT)
     rendered=re.sub(r'@@(\w+)@@',lambda m:values[m[1]],TEMPLATE)

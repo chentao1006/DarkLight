@@ -78,3 +78,11 @@
 .flow{border:1px solid var(--guide-border);border-radius:12px;background:var(--guide-surface);padding:1rem 1.25rem}
 .flow ol{display:flex;list-style:none;gap:.6rem;flex-wrap:wrap;padding:0;margin:0}
 .flow li{margin:0;border:1px solid var(--guide-border);background:var(--bg);padding:.4rem .7rem;border-radius:8px;font-weight:650}
+
+/* Compact language selector keeps the existing equivalent-language guide links. */
+.guide-language { position:relative; color:var(--text); margin-inline-start:auto; }
+.guide-language summary { font-size:.88rem; font-weight:600; padding:.22rem .65rem; border:1px solid var(--guide-border); border-radius:8px; background:var(--guide-surface); }
+.guide-language .language-list { position:absolute; right:0; top:calc(100% + .35rem); z-index:30; min-width:10rem; max-width:calc(100vw - 28px); max-height:60vh; overflow:auto; padding:.4rem; background:var(--card-bg); border:1px solid var(--guide-border); box-shadow:0 .5rem 1.5rem var(--shadow-color-strong); border-radius:12px; }
+.guide-language .language-list a { display:block; font-size:.88rem; color:var(--text); text-decoration:none; padding:.35rem .65rem; border-radius:6px; }
+.guide-language .language-list a[aria-current],.guide-language .language-list a:hover,.guide-language .language-list a:focus-visible { color:var(--guide-accent); background:var(--guide-surface); }
+@media(max-width:760px){.guide-language{order:2}.links{order:3}}

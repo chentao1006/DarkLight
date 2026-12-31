@@ -200,7 +200,17 @@
       header { padding: 15px 24px; }
       .content-section { margin-top: 100px; }
     }
-  </style>
+
+/* The same compact bilingual language picker as the official homepage. */
+.privacy-language { position:relative; display:inline-block; flex:none; text-align:start; font-size:14px; }
+.privacy-language summary { color:inherit; background:transparent; border:1px solid #8886; border-radius:10px; padding:.38rem .75rem; font:inherit; font-weight:600; }
+.privacy-language .language-list { position:absolute; z-index:50; top:calc(100% + .3rem); inset-inline-end:0; min-width:9rem; border-radius:12px; border:1px solid #8886; padding:.3rem; background:white; color:#18181b; box-shadow:0 .5rem 1.5rem #0002; }
+.privacy-language .language-list button,.privacy-language .language-list a { display:block; width:100%; font:inherit; color:inherit; text-align:start; text-decoration:none; background:transparent; padding:.4rem .65rem; border:0; border-radius:6px; cursor:pointer; margin:0; }
+.privacy-language .language-list [aria-current=true],.privacy-language .language-list button:hover,.privacy-language .language-list a:hover { background:#007aff1a; color:#005bc4; }
+@media(prefers-color-scheme:dark) { .privacy-language .language-list{background:#232329;color:#f5f5f7}.privacy-language .language-list [aria-current=true],.privacy-language .language-list button:hover,.privacy-language .language-list a:hover{background:#74aaff29;color:#88bcff} }
+
+</style>
+<link rel="stylesheet" href="/language-menu.css?v=20261231"><script src="/language-menu.js?v=20261231" defer></script>
 </head>
 
 <body>
@@ -212,9 +222,7 @@
     </a>
     <nav>
       <a href="index.html" data-i18n="nav_home">Home</a>
-      <button class="lang-switcher" onclick="toggleLang()">
-        <span id="lang-text">中文</span>
-      </button>
+      <details class="language privacy-language"><summary aria-label="Language: English"><svg class="language-globe" aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg> <span id="language-current">English</span></summary><div class="language-list"><button type="button" class="lang-btn" data-lang="zh" aria-current="false" onclick="selectLang('zh')">简体中文</button><button type="button" class="lang-btn" data-lang="en" aria-current="true" onclick="selectLang('en')">English</button></div></details>
     </nav>
   </header>
 
@@ -283,7 +291,9 @@
       }
     };
 
-    let currentLang = localStorage.getItem('lang') || (navigator.language.startsWith('zh') ? 'zh' : 'en');
+    let currentLang;
+    try { currentLang = localStorage.getItem('lang'); } catch (_) {}
+    if (!['zh', 'en'].includes(currentLang)) currentLang = navigator.language.startsWith('zh') ? 'zh' : 'en';
 
     function applyLang(lang) {
       document.querySelectorAll('[data-i18n]').forEach(el => {
@@ -292,14 +302,22 @@
           el.textContent = translations[lang][key];
         }
       });
-      document.getElementById('lang-text').textContent = translations[lang].lang_btn;
+      syncLanguagePicker(lang);
       document.documentElement.lang = lang;
       document.title = lang === 'zh' ? '隐私政策 - Dark Light' : 'Privacy Policy - Dark Light';
     }
 
-    function toggleLang() {
-      currentLang = currentLang === 'en' ? 'zh' : 'en';
-      localStorage.setItem('lang', currentLang);
+function syncLanguagePicker(lang) {
+    const picker = document.querySelector('.privacy-language');
+    const label = lang === 'zh' ? '简体中文' : 'English';
+    document.getElementById('language-current').textContent = label;
+    picker.querySelector('summary').setAttribute('aria-label', (lang === 'zh' ? '语言: ' : 'Language: ') + label);
+    picker.querySelectorAll('[data-lang]').forEach(item => item.setAttribute('aria-current', String(item.dataset.lang === lang)));
+    picker.open = false;
+}
+    function selectLang(lang) {
+      currentLang = lang;
+      try { localStorage.setItem('lang', currentLang); } catch (_) {}
       applyLang(currentLang);
     }
 
