@@ -187,6 +187,7 @@ class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     }
 
     func showAppThemeControl() {
+        AptabaseAnalytics.shared.trackEvent(.mac_app_control_opened)
         pendingLaunchCheck = nil
         if let appThemeControlWindow {
             appThemeControlWindow.title = localizedProductTitle

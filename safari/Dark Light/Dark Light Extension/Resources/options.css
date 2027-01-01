@@ -371,6 +371,7 @@ button.ghost:hover,
 
 .rule-main {
   min-width: 0;
+  flex: 1;
 }
 
 .rule-pattern {
@@ -384,7 +385,9 @@ button.ghost:hover,
   color: var(--muted);
 }
 
+.rule-actions { flex-shrink: 0; }
 .rule-actions button {
+  white-space: nowrap;
   height: 30px;
   padding: 0 10px;
   background: transparent;
@@ -527,3 +530,20 @@ button.ghost:hover,
 
 #importDialog input { accent-color: var(--accent); }
 .import-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+
+/* Responsive theme editor; labels stay readable on iPhone and large text. */
+.theme-controls { display:grid; gap: 10px; margin: 14px 0; max-width: 100%; }
+.theme-controls select { width: 100%; min-width: 0; }
+.theme-preview { border: 1px solid var(--border); border-radius: 8px; padding:16px; display:grid; gap:8px; min-height:65px; }
+.theme-preview span { display:block; background:currentColor; opacity:.5; height:4px; border-radius:3px; width:80%; }
+.theme-preview span:last-child { width:58%; opacity:.3; }
+.theme-sliders { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:12px; }
+.theme-sliders label { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px; min-width:0; font-size:14px; }
+.theme-sliders output { font-variant-numeric: tabular-nums; color:var(--muted); font-weight:400; }
+.theme-sliders input { grid-column:1/-1; width:100%; min-width:0; margin:0; accent-color:var(--accent); height:28px; }
+.site-theme-editor { width:100%; min-width:0; border-top:1px solid var(--border); padding-top:12px; }
+
+@media (max-width: 360px) {
+  .rule-row { flex-wrap: wrap; gap: 6px; }
+  .rule-actions { margin-left: auto; }
+}

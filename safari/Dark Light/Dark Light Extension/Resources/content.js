@@ -33,7 +33,7 @@ const MODE_TIME_BASED = 'timeBased';
 const MODE_PRESERVE_SITE = 'preserveSite';
 const MODE_INHERIT = 'inherit';
 const VALID_DEFAULT_MODES = [MODE_FORCE_DARK, MODE_FORCE_LIGHT, MODE_FOLLOW_SYSTEM, MODE_TIME_BASED, MODE_PRESERVE_SITE];
-const PRO_MODES = new Set([MODE_FOLLOW_SYSTEM, MODE_TIME_BASED, MODE_PRESERVE_SITE]);
+const PRO_MODES = new Set([MODE_TIME_BASED]);
 
 const MATCH_ATTRS = [
   'theme',
@@ -87,8 +87,9 @@ if (pageHostname === null) {
     pendingSettings = null;
   });
 }
-let currentEntitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
+let currentEntitlements = { supportsPro: true, isPro: false, iCloudSyncEnabled: false };
 let activeAppearance = null;
+let activeDarkTheme = darkThemePreset('standard');
 let themeObserver = null;
 let darkReadabilityScrollHandler = null;
 let darkReadabilityScrollFrame = null;
@@ -164,14 +165,17 @@ function applyResolvedSettings(settings) {
     return;
   }
   const normalized = normalizeSettings(settings);
-  const hostname = window.location.hostname;
-  const rule = resolveRule(hostname, normalized);
-  const configuredMode = shouldSkipFrameAppearance(normalized) ? MODE_PRESERVE_SITE : rule && rule.mode !== MODE_INHERIT ? rule.mode : normalized.defaultMode;
-  const effectiveAppearance = resolveEffectiveAppearance(configuredMode, normalized);
   currentSettings = normalized;
-  scheduleTimeBasedRefresh(configuredMode, normalized);
+  const allowed = effectiveSettings(normalized);
+  const hostname = window.location.hostname;
+  const rule = resolveRule(hostname, allowed);
+  const configuredMode = shouldSkipFrameAppearance(allowed) ? MODE_PRESERVE_SITE : rule && rule.mode !== MODE_INHERIT ? rule.mode : allowed.defaultMode;
+  const effectiveAppearance = resolveEffectiveAppearance(configuredMode, allowed);
+  const pageRule = window === window.top ? rule : resolveRule(pageHostname, allowed);
+  activeDarkTheme = normalizeDarkTheme(rule?.darkTheme ?? pageRule?.darkTheme ?? allowed.darkTheme) || darkThemePreset('standard');
+  scheduleTimeBasedRefresh(configuredMode, allowed);
 
-  const stateString = JSON.stringify(normalized) + '|' + effectiveAppearance + '|' + configuredMode;
+  const stateString = JSON.stringify(allowed) + '|' + JSON.stringify(activeDarkTheme) + '|' + effectiveAppearance + '|' + configuredMode;
   if (lastAppliedState === stateString) {
     if (configuredMode === MODE_PRESERVE_SITE) {
       try {
@@ -240,7 +244,7 @@ function restartDarkReaderAfterTabActivation() {
       // This is deliberately a clean Dynamic Theme restart, matching the
       // successful reload path instead of trying to recolour stale output.
       window.DarkReader.disable();
-      window.DarkReader.enable({ brightness: 100, contrast: 100, sepia: 0 });
+      window.DarkReader.enable(darkReaderOptions());
       [100, 500, 1500].forEach((delay) => {
         setTimeout(() => {
           if (isCurrentRun(runId) && document.visibilityState !== 'hidden') {
@@ -267,12 +271,7 @@ function restartDarkReaderAfterSystemAppearanceChange(runId) {
 
     try {
       window.DarkReader.disable();
-      window.DarkReader.enable({
-        brightness: 100,
-        contrast: 100,
-        sepia: 0,
-        immediateModify: true
-      });
+      window.DarkReader.enable(darkReaderOptions());
       [100, 500, 1500].forEach((delay) => {
         setTimeout(() => {
           if (isCurrentRun(runId) && activeAppearance === 'dark') {
@@ -334,14 +333,43 @@ function migrateLegacySettings(result) {
   });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
   const validDefaultModes = allowedDefaultModes();
   const validRuleModes = allowedRuleModes();
   const normalized = {
     version: SETTINGS_VERSION,
-    defaultMode: validDefaultModes.includes(settings.defaultMode) && !isLockedProMode(settings.defaultMode) ? settings.defaultMode : MODE_FORCE_DARK,
+    defaultMode: validDefaultModes.includes(settings.defaultMode) ? settings.defaultMode : MODE_FOLLOW_SYSTEM,
     darkTimeStart: normalizeTime(settings.darkTimeStart, '19:00'),
     darkTimeEnd: normalizeTime(settings.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
     siteRules: []
   };
 
@@ -352,16 +380,25 @@ function normalizeSettings(settings) {
         pattern: normalizePattern(rule.pattern),
         mode: validRuleModes.includes(rule.mode) ? rule.mode : MODE_FOLLOW_SYSTEM,
         enabled: rule.enabled !== false,
-        matchSubdomains: rule.matchSubdomains !== false
+        matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
       }))
       .filter((rule) => rule.pattern);
   }
 
-  if (currentEntitlements.supportsPro && !currentEntitlements.isPro) {
-    normalized.siteRules = normalized.siteRules.slice(0, FREE_RULE_LIMIT);
-  }
-
   return normalized;
+}
+
+function effectiveSettings(settings) {
+  if (!requiresProUpgrade()) return settings;
+  const {darkTheme, ...base} = settings;
+  return {
+    ...base,
+    defaultMode: isLockedProMode(base.defaultMode) ? MODE_FOLLOW_SYSTEM : base.defaultMode,
+    siteRules: base.siteRules.slice(0, FREE_RULE_LIMIT).map(({darkTheme, ...rule}) => ({
+      ...rule, mode: isLockedProMode(rule.mode) ? MODE_FOLLOW_SYSTEM : rule.mode
+    }))
+  };
 }
 
 function allowedDefaultModes() {
@@ -373,7 +410,6 @@ function allowedRuleModes() {
 }
 
 function isLockedProMode(mode) {
-  if (mode === MODE_FOLLOW_SYSTEM && currentEntitlements.legacyFollowSystem) return false;
   return PRO_MODES.has(mode) && currentEntitlements.supportsPro && !currentEntitlements.isPro;
 }
 
@@ -395,11 +431,9 @@ function loadEntitlements(callback) {
 
 function normalizeEntitlements(entitlements) {
   return {
-    supportsPro: entitlements?.supportsPro === true,
-    isPro: entitlements?.supportsPro === true ? entitlements?.isPro === true : true,
-    iCloudSyncEnabled: entitlements?.iCloudSyncEnabled === true,
-    // Missing means the background has not decided yet; keep existing users working.
-    legacyFollowSystem: entitlements?.legacyFollowSystem !== false
+    supportsPro: true,
+    isPro: entitlements?.supportsPro === true && entitlements?.isPro === true,
+    iCloudSyncEnabled: entitlements?.iCloudSyncEnabled === true
   };
 }
 
@@ -1019,15 +1053,58 @@ function reInvertBackgroundImages() {
   }
 }
 
+// Palette is shared by Dark Reader and the existing readability repair path.
+function baseDarkPalette(preset = activeDarkTheme.preset) {
+  const palettes = {
+    standard: ['#111315', '#171a1d', '#202429', '#343a40', '#e7e9ec', '#b2bac2'],
+    oled: ['#000000', '#080808', '#171717', '#353535', '#ededed', '#b8b8b8'],
+    soft: ['#26282d', '#2d3037', '#373b43', '#515761', '#e0e1e4', '#b8bdc5'],
+    warm: ['#211b17', '#2a221d', '#352b24', '#534239', '#f0e4d4', '#c7b4a0']
+  };
+  return palettes[preset] || palettes.standard;
+}
+
+function darkReaderOptions() {
+  const [bg, , , , fg] = baseDarkPalette();
+  const { brightness, contrast, warmth, preset } = activeDarkTheme;
+  const theme = { brightness, contrast, sepia: warmth, immediateModify: true };
+  // Leave the historical default Dark Reader palette intact for basic users.
+  if (preset !== 'standard') {
+    theme.darkSchemeBackgroundColor = bg;
+    theme.darkSchemeTextColor = fg;
+  }
+  return theme;
+}
+
+function filterDarkColor(hex) {
+  const { brightness, contrast, warmth } = activeDarkTheme;
+  const b = brightness / 100, c = contrast / 100, w = warmth / 100;
+  let [r,g,blue] = hex.slice(1).match(/../g).map(v => parseInt(v,16) * b);
+  [r,g,blue] = [r,g,blue].map(v => Math.max(0, Math.min(255, (v - 128) * c + 128)));
+  const warm = [r*(1-.607*w)+g*.769*w+blue*.189*w, r*.349*w+g*(1-.314*w)+blue*.168*w, r*.272*w+g*.534*w+blue*(1-.869*w)];
+  return '#' + warm.map(v=>Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2,'0')).join('');
+}
+
+function repairDarkColor(legacy, slot) {
+  const {preset, brightness, contrast, warmth} = activeDarkTheme;
+  return preset === 'standard' && brightness === 100 && contrast === 100 && warmth === 0
+    ? legacy : darkPalette()[slot];
+}
+
+function darkPalette() {
+  return baseDarkPalette().map(filterDarkColor);
+}
+
 function applyDarkTokenLayer() {
+  const [bg,surface,surface2,border,fg,muted] = darkPalette();
   injectStyle('dark-light-dark-tokens', `
     :root {
-      --dl-bg: #111315;
-      --dl-surface: #171a1d;
-      --dl-surface-2: #202429;
-      --dl-border: #343a40;
-      --dl-text: #e7e9ec;
-      --dl-muted: #b2bac2;
+      --dl-bg: ${bg};
+      --dl-surface: ${surface};
+      --dl-surface-2: ${surface2};
+      --dl-border: ${border};
+      --dl-text: ${fg};
+      --dl-muted: ${muted};
     }
 
     html, body {
@@ -1069,20 +1146,20 @@ function applyDarkTokenLayer() {
 
     input[type="text"], input[type="search"], input:not([type]),
     textarea {
-      background-color: #171b1f !important;
-      color: #f0f3f6 !important;
-      border-color: #4b5560 !important;
+      background-color: ${repairDarkColor('#171b1f', 2)} !important;
+      color: ${repairDarkColor('#f0f3f6', 4)} !important;
+      border-color: ${repairDarkColor('#4b5560', 3)} !important;
       box-shadow: inset 0 0 0 1px rgba(148, 163, 184, 0.28) !important;
     }
 
     input::placeholder, textarea::placeholder {
-      color: #9aa5af !important;
+      color: ${repairDarkColor('#9aa5af', 5)} !important;
       opacity: 1 !important;
     }
 
     button, input[type="button"], input[type="submit"], input[type="reset"],
     [role="button"], [class*="button"], [class*="Button"] {
-      border-color: #59636e;
+      border-color: ${repairDarkColor('#59636e', 3)};
       color-scheme: dark !important;
       text-shadow: none !important;
       opacity: 1 !important;
@@ -1100,8 +1177,8 @@ function applyDarkTokenLayer() {
     }
 
     pre, code, kbd, samp {
-      background-color: #171a1d !important;
-      color: #e7e9ec !important;
+      background-color: ${repairDarkColor('#171a1d', 1)} !important;
+      color: ${repairDarkColor('#e7e9ec', 4)} !important;
       border-color: var(--dl-border) !important;
     }
 
@@ -1212,7 +1289,7 @@ function repairLightControlForegrounds() {
     const preserved = parseColor(snapshot?.computedColor);
     const color = preserved && getLuminance(preserved.r, preserved.g, preserved.b) < 0.5
       ? snapshot.computedColor
-      : '#1f2328';
+      : repairDarkColor('#1f2328', 2);
     el.setAttribute('data-dl-light-control-foreground', 'true');
     el.style.setProperty('color', color, 'important');
     el.style.setProperty('-webkit-text-fill-color', color, 'important');
@@ -1271,7 +1348,7 @@ function liftDarkForegrounds() {
     // a dark surface.  Preserve colours only when their actual contrast is
     // sufficient; hue must not exempt an unreadable foreground.
     if (isNeutralColor(color) && getLuminance(color.r, color.g, color.b) < 0.45) {
-      setReadableForeground(el, '#f1f5f9');
+      setReadableForeground(el, repairDarkColor('#f1f5f9', 4));
     }
 
     if (el.matches('svg, path, circle, rect, polygon, line, polyline, use, [role="img"], [aria-hidden="true"]')) {
@@ -1282,7 +1359,7 @@ function liftDarkForegrounds() {
       // Only lift vectors whose own paint is too dark. Recolouring every SVG
       // after load erases meaningful status and brand colours.
       if ((fillIsDark && isNeutralColor(fill)) || (strokeIsDark && isNeutralColor(stroke))) {
-        setReadableVectorForeground(el, '#f1f5f9');
+        setReadableVectorForeground(el, repairDarkColor('#f1f5f9', 4));
       }
     }
   }
@@ -1332,9 +1409,9 @@ function darkenPersistentLightContainers() {
     if (!bg || !isLightColor(bg.r, bg.g, bg.b)) return;
 
     el.setAttribute('data-dl-darkened', 'true');
-    el.style.setProperty('background-color', rect.width > window.innerWidth * 0.55 ? '#111315' : '#1a1f24', 'important');
-    el.style.setProperty('color', '#e7e9ec', 'important');
-    el.style.setProperty('border-color', '#343a40', 'important');
+    el.style.setProperty('background-color', rect.width > window.innerWidth * 0.55 ? repairDarkColor('#111315', 0) : repairDarkColor('#1a1f24', 1), 'important');
+    el.style.setProperty('color', repairDarkColor('#e7e9ec', 4), 'important');
+    el.style.setProperty('border-color', repairDarkColor('#343a40', 3), 'important');
   });
 }
 
@@ -1352,8 +1429,8 @@ function darkenLightCardSurfaces() {
     if (!bg || bg.a < 0.5 || !isLightColor(bg.r, bg.g, bg.b)) return;
 
     el.setAttribute('data-dl-darkened', 'true');
-    el.style.setProperty('background-color', '#171a1d', 'important');
-    el.style.setProperty('color', '#e7e9ec', 'important');
+    el.style.setProperty('background-color', repairDarkColor('#171a1d', 1), 'important');
+    el.style.setProperty('color', repairDarkColor('#e7e9ec', 4), 'important');
   });
 }
 
@@ -1382,9 +1459,9 @@ function darkenVisibleLightBlocks() {
     if (!isWideBand && !isControlLike) return;
 
     el.setAttribute('data-dl-darkened', 'true');
-    el.style.setProperty('background-color', isWideBand ? '#111315' : '#1a1f24', 'important');
-    el.style.setProperty('color', '#e7e9ec', 'important');
-    el.style.setProperty('border-color', '#3d4650', 'important');
+    el.style.setProperty('background-color', isWideBand ? repairDarkColor('#111315', 0) : repairDarkColor('#1a1f24', 1), 'important');
+    el.style.setProperty('color', repairDarkColor('#e7e9ec', 4), 'important');
+    el.style.setProperty('border-color', repairDarkColor('#3d4650', 3), 'important');
     el.style.setProperty('box-shadow', 'none', 'important');
   });
 }
@@ -1400,12 +1477,7 @@ function applyDarkLight(runId) {
     if (window.DarkReader?.enable) {
       try {
         window.DarkReader.setFetchMethod?.(window.fetch.bind(window));
-        window.DarkReader.enable({
-          brightness: 100,
-          contrast: 100,
-          sepia: 0,
-          immediateModify: true
-        });
+        window.DarkReader.enable(darkReaderOptions());
         repairLightSurfaces(runId);
       } catch (e) {
         console.warn('[Dark Light] Dark Reader failed, falling back to basic dark mode.', e);

@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "Dunkle Zeit"
   },
-  "proBadge": { "message": "Premium" },
+  "proBadge": {
+    "message": "Premium"
+  },
   "useDefault": {
     "message": "Standard verwenden"
   },
@@ -127,7 +129,7 @@
     "message": "Neue Domains hinzufügen und übereinstimmende Regeln aktualisieren."
   },
   "importReplace": {
-    "message": "Alle Regeln, den Standardmodus und die Zeiten für den Dunkelmodus ersetzen."
+    "message": "Alle Regeln, Standardmodus, Dunkelzeit und gespeicherte Designs ersetzen"
   },
   "importSaveFailed": {
     "message": "Speichern fehlgeschlagen. Bitte prüfe den verfügbaren Synchronisierungsspeicher."
@@ -136,12 +138,57 @@
     "message": "Bitte eine gültige Dark Light JSON-Datei auswählen."
   },
   "proStatusLocked": {
-    "message": "Gratis: 3 Website-Regeln. Premium bietet automatische Themes, unbegrenzte Regeln, Backups und iCloud-Sync."
+    "message": "Kostenlos: 3 Website-Regeln und Basismodi. Premium: eigene dunkle Designs, Zeitpläne, unbegrenzte Regeln, Sicherung und iCloud-Synchronisierung."
   },
   "buyPremium": {
     "message": "Premium ansehen"
   },
   "openPremiumFailed": {
     "message": "Dark Light konnte nicht geöffnet werden. Öffne die App und wähle Premium."
+  },
+  "darkThemeTitle": {
+    "message": "Dunkles Design"
+  },
+  "darkThemeDetail": {
+    "message": "Wähle oder passe ein Design an. Es gilt, wenn die Website dunkel angezeigt wird."
+  },
+  "themePreset_standard": {
+    "message": "Standard"
+  },
+  "themePreset_oled": {
+    "message": "Reines Schwarz (OLED)"
+  },
+  "themePreset_soft": {
+    "message": "Sanft dunkel"
+  },
+  "themePreset_warm": {
+    "message": "Warm dunkel"
+  },
+  "themeBrightness": {
+    "message": "Helligkeit"
+  },
+  "themeContrast": {
+    "message": "Kontrast"
+  },
+  "themeWarmth": {
+    "message": "Wärme"
+  },
+  "themePreview": {
+    "message": "Vorschau · Lesebeispiel"
+  },
+  "themeOverride": {
+    "message": "Eigenes Design für diese Website verwenden"
+  },
+  "themeUpgrade": {
+    "message": "Design-Anpassung freischalten"
+  },
+  "manageThemes": {
+    "message": "Dunkle Designs und Regeln"
+  },
+  "themePreviewOnly": {
+    "message": "Nur Vorschau. Mit Premium Designs auf Websites anwenden."
+  },
+  "proRuleLimitAlert": {
+    "message": "Kostenlos: bis zu 3 Regeln. Premium bietet unbegrenzte Regeln, Design-Anpassung, Zeitpläne, Sicherung und iCloud-Synchronisierung."
   }
 }

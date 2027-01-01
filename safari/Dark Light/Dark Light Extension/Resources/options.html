@@ -80,6 +80,31 @@
         </section>
 
         <section class="section">
+            <h2 data-i18n="darkThemeTitle">Dark theme</h2>
+            <p data-i18n="darkThemeDetail">Choose a preset or tune it. Applies in dark mode.</p>
+<div class="theme-controls" id="globalThemeControls">
+  <label for="globalThemePreset" data-i18n="darkThemeTitle">Dark theme</label>
+  <select id="globalThemePreset">
+    <option value="standard" data-i18n="themePreset_standard">Standard</option>
+    <option value="oled" data-i18n="themePreset_oled">Pure black (OLED)</option>
+    <option value="soft" data-i18n="themePreset_soft">Soft dark</option>
+    <option value="warm" data-i18n="themePreset_warm">Warm dark</option>
+  </select>
+  <div class="theme-preview" id="globalThemePreview">
+    <strong data-i18n="themePreview">Preview · Reading sample</strong>
+    <span aria-hidden="true"></span><span aria-hidden="true"></span>
+  </div>
+  <div class="theme-sliders">
+    <label for="globalThemeBrightness"><span data-i18n="themeBrightness">Brightness</span><output id="globalThemeBrightnessValue">100%</output><input id="globalThemeBrightness" type="range" min="75" max="125" step="1" value="100"></label>
+    <label for="globalThemeContrast"><span data-i18n="themeContrast">Contrast</span><output id="globalThemeContrastValue">100%</output><input id="globalThemeContrast" type="range" min="75" max="125" step="1" value="100"></label>
+    <label for="globalThemeWarmth"><span data-i18n="themeWarmth">Warmth</span><output id="globalThemeWarmthValue">0%</output><input id="globalThemeWarmth" type="range" min="0" max="40" step="1" value="0"></label>
+  </div>
+</div>
+<p id="globalThemePreviewOnly" class="hidden" data-i18n="themePreviewOnly">Preview only. Unlock Premium to apply themes to websites.</p>
+<button id="globalThemeUpgrade" class="ghost hidden" data-i18n="themeUpgrade">Unlock theme customization</button>
+
+        </section>
+        <section class="section">
             <div class="section-header">
                 <h2 data-i18n="siteRules">Site Rules</h2>
                 <button id="addRule" data-i18n="addRule">Add Rule</button>
@@ -98,6 +123,30 @@
                     <input id="ruleSubdomains" type="checkbox" checked>
                     <span data-i18n="matchSubdomains">Match subdomains</span>
                 </label>
+                <div class="site-theme-editor">
+                    <label class="inline-check"><input type="checkbox" id="ruleThemeOverride"><span data-i18n="themeOverride">Use a custom theme for this site</span></label>
+
+<div class="theme-controls" id="ruleThemeControls">
+  <label for="ruleThemePreset" data-i18n="darkThemeTitle">Dark theme</label>
+  <select id="ruleThemePreset">
+    <option value="standard" data-i18n="themePreset_standard">Standard</option>
+    <option value="oled" data-i18n="themePreset_oled">Pure black (OLED)</option>
+    <option value="soft" data-i18n="themePreset_soft">Soft dark</option>
+    <option value="warm" data-i18n="themePreset_warm">Warm dark</option>
+  </select>
+  <div class="theme-preview" id="ruleThemePreview">
+    <strong data-i18n="themePreview">Preview · Reading sample</strong>
+    <span aria-hidden="true"></span><span aria-hidden="true"></span>
+  </div>
+  <div class="theme-sliders">
+    <label for="ruleThemeBrightness"><span data-i18n="themeBrightness">Brightness</span><output id="ruleThemeBrightnessValue">100%</output><input id="ruleThemeBrightness" type="range" min="75" max="125" step="1" value="100"></label>
+    <label for="ruleThemeContrast"><span data-i18n="themeContrast">Contrast</span><output id="ruleThemeContrastValue">100%</output><input id="ruleThemeContrast" type="range" min="75" max="125" step="1" value="100"></label>
+    <label for="ruleThemeWarmth"><span data-i18n="themeWarmth">Warmth</span><output id="ruleThemeWarmthValue">0%</output><input id="ruleThemeWarmth" type="range" min="0" max="40" step="1" value="0"></label>
+  </div>
+</div>
+<button id="ruleThemeUpgrade" class="ghost hidden" data-i18n="themeUpgrade">Unlock theme customization</button>
+
+                </div>
                 <button id="saveRule" data-i18n="save">Save</button>
                 <button id="cancelRule" class="ghost" data-i18n="cancel">Cancel</button>
             </div>

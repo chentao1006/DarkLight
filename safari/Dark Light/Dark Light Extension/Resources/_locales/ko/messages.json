@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "어두운 시간"
   },
-  "proBadge": { "message": "프리미엄" },
+  "proBadge": {
+    "message": "프리미엄"
+  },
   "useDefault": {
     "message": "기본값 사용"
   },
@@ -127,7 +129,7 @@
     "message": "새 도메인을 추가하고 일치하는 규칙 업데이트"
   },
   "importReplace": {
-    "message": "모든 규칙, 기본 모드 및 다크 모드 시간대 교체"
+    "message": "모든 규칙, 기본 모드, 어두운 시간, 테마 설정 교체"
   },
   "importSaveFailed": {
     "message": "저장하지 못했습니다. 동기화 저장 공간을 확인하세요."
@@ -136,12 +138,57 @@
     "message": "유효한 Dark Light JSON 파일을 선택하세요."
   },
   "proStatusLocked": {
-    "message": "무료 버전은 사이트 규칙 3개를 지원합니다. Premium은 자동 테마, 무제한 규칙, 백업, iCloud 동기화를 제공합니다."
+    "message": "무료: 사이트 규칙 3개 및 기본 모드. Premium: 어두운 테마 맞춤 설정, 시간 설정, 무제한 규칙, 백업 및 iCloud 동기화."
   },
   "buyPremium": {
     "message": "Premium 보기"
   },
   "openPremiumFailed": {
     "message": "Dark Light를 열 수 없습니다. 앱을 열고 Premium을 선택하세요."
+  },
+  "darkThemeTitle": {
+    "message": "어두운 테마"
+  },
+  "darkThemeDetail": {
+    "message": "프리셋을 선택하거나 조정하세요. 웹사이트가 어둡게 표시될 때 적용됩니다."
+  },
+  "themePreset_standard": {
+    "message": "기본"
+  },
+  "themePreset_oled": {
+    "message": "완전한 검정(OLED)"
+  },
+  "themePreset_soft": {
+    "message": "부드러운 어두운 테마"
+  },
+  "themePreset_warm": {
+    "message": "따뜻한 어두운 테마"
+  },
+  "themeBrightness": {
+    "message": "밝기"
+  },
+  "themeContrast": {
+    "message": "대비"
+  },
+  "themeWarmth": {
+    "message": "따뜻함"
+  },
+  "themePreview": {
+    "message": "미리보기 · 읽기 예시"
+  },
+  "themeOverride": {
+    "message": "이 사이트에 별도 테마 사용"
+  },
+  "themeUpgrade": {
+    "message": "테마 맞춤 설정 잠금 해제"
+  },
+  "manageThemes": {
+    "message": "어두운 테마 및 규칙"
+  },
+  "themePreviewOnly": {
+    "message": "미리보기 전용입니다. Premium으로 웹사이트에 테마를 적용하세요."
+  },
+  "proRuleLimitAlert": {
+    "message": "무료는 사이트 규칙 3개까지입니다. Premium에서 무제한 규칙, 테마 조정, 시간 설정, 백업 및 iCloud 동기화를 사용하세요."
   }
 }

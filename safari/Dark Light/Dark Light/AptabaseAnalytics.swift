@@ -5,10 +5,63 @@
 
 import Foundation
 
-/// Sends the small, anonymous event set used by Dark Light without collecting
+/// Sends anonymous, fixed feature and lifecycle events without collecting
 /// account, browsing, screen, or device-identifying data.
 final class AptabaseAnalytics {
     static let shared = AptabaseAnalytics()
+
+    // No free-form data or user content can be passed into the analytics API.
+    enum Event: String {
+        case premium_product_load_started
+        case premium_product_load_failed
+        case premium_product_unavailable
+        case premium_product_loaded
+        case purchase_unavailable
+        case purchase_started
+        case purchase_succeeded
+        case purchase_incomplete
+        case purchase_cancelled
+        case purchase_pending
+        case purchase_failed
+        case restore_started
+        case restore_succeeded
+        case restore_not_found
+        case restore_failed
+        case safari_settings_requested
+        case safari_open_requested
+        case safari_settings_opened
+        case safari_settings_open_failed
+        case premium_viewed
+        case host_icloud_sync_enabled
+        case host_icloud_sync_disabled
+        case mac_app_control_opened
+        case login_item_enable_requested
+        case login_item_disable_requested
+        case login_item_updated
+        case login_item_approval_required
+        case login_item_update_failed
+        case mac_app_control_enabled
+        case mac_app_control_disabled
+        case screen_capture_permission_requested
+        case screen_capture_permission_granted
+        case screen_capture_permission_not_granted
+        case mac_app_rule_premium_blocked
+        case mac_app_rule_limit_blocked
+        case mac_app_rule_edited
+        case mac_app_rule_added
+        case mac_app_rule_enabled
+        case mac_app_rule_disabled
+        case mac_app_mode_force_dark
+        case mac_app_mode_force_light
+        case mac_app_mode_follow_system
+        case mac_app_mode_time_based
+        case mac_app_mode_preserve
+        case mac_app_schedule_changed
+        case mac_app_rule_deleted
+        case mac_app_rules_paused
+        case app_started
+        case daily_check_in
+    }
 
     private static let appKey = "A-SH-bbdd4c14987492eff040d704134d6906"
     private static let eventsURL = URL(string: "https://appstats.ct106.cc/api/v0/events")!
@@ -27,11 +80,15 @@ final class AptabaseAnalytics {
         urlSession = URLSession(configuration: configuration)
     }
 
-    func trackEvent(_ eventName: String) {
+    func trackEvent(_ eventName: Event) {
+        #if DARK_LIGHT_TEST_PREMIUM
+        // Test entitlements must not generate production analytics.
+        return
+        #endif
         let event: [String: Any] = [
             "timestamp": ISO8601DateFormatter().string(from: Date()),
             "sessionId": sessionID,
-            "eventName": eventName,
+            "eventName": eventName.rawValue,
             "systemProps": [
                 "locale": Locale.current.identifier,
                 "osName": operatingSystemName,
@@ -98,7 +155,7 @@ final class DailyCheckInScheduler {
     private init() {}
 
     func start() {
-        AptabaseAnalytics.shared.trackEvent("app_started")
+        AptabaseAnalytics.shared.trackEvent(.app_started)
         scheduleNextCheckIn()
     }
 
@@ -116,7 +173,7 @@ final class DailyCheckInScheduler {
 
         timer = Timer(fire: nextMidnight, interval: 0, repeats: false) { [weak self] _ in
             Task { @MainActor in
-                AptabaseAnalytics.shared.trackEvent("daily_check_in")
+                AptabaseAnalytics.shared.trackEvent(.daily_check_in)
                 self?.scheduleNextCheckIn()
             }
         }

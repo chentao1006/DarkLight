@@ -222,10 +222,13 @@ final class ProStore: ObservableObject {
         #if !DARK_LIGHT_TEST_PREMIUM
         isLoading = true
         defer { isLoading = false }
+        AptabaseAnalytics.shared.trackEvent(.premium_product_load_started)
         do {
             product = try await Product.products(for: [proProductIdentifier]).first
+            AptabaseAnalytics.shared.trackEvent(product == nil ? .premium_product_unavailable : .premium_product_loaded)
         } catch {
             product = nil
+            AptabaseAnalytics.shared.trackEvent(.premium_product_load_failed)
         }
         #endif
     }
@@ -262,10 +265,12 @@ final class ProStore: ObservableObject {
     func purchase() async {
         guard !isPurchasing, !isPro else { return }
         guard let product else {
+            AptabaseAnalytics.shared.trackEvent(.purchase_unavailable)
             purchaseMessage = "purchaseUnavailable"
             return
         }
 
+        AptabaseAnalytics.shared.trackEvent(.purchase_started)
         purchaseMessage = nil
         isPurchasing = true
         defer { isPurchasing = false }
@@ -278,20 +283,26 @@ final class ProStore: ObservableObject {
                 await transaction.finish()
                 await refreshEntitlements()
                 purchaseMessage = isPro ? "purchaseUnlocked" : "purchaseIncomplete"
+                AptabaseAnalytics.shared.trackEvent(isPro ? .purchase_succeeded : .purchase_incomplete)
             case .userCancelled:
+                AptabaseAnalytics.shared.trackEvent(.purchase_cancelled)
                 purchaseMessage = nil
             case .pending:
+                AptabaseAnalytics.shared.trackEvent(.purchase_pending)
                 purchaseMessage = "purchasePending"
             @unknown default:
+                AptabaseAnalytics.shared.trackEvent(.purchase_incomplete)
                 purchaseMessage = "purchaseIncomplete"
             }
         } catch {
+            AptabaseAnalytics.shared.trackEvent(.purchase_failed)
             purchaseMessage = "purchaseFailed"
         }
     }
 
     func restore() async {
         guard !isPurchasing else { return }
+        AptabaseAnalytics.shared.trackEvent(.restore_started)
         purchaseMessage = nil
         isPurchasing = true
         defer { isPurchasing = false }
@@ -300,7 +311,9 @@ final class ProStore: ObservableObject {
             try await AppStore.sync()
             await refreshEntitlements()
             purchaseMessage = isPro ? "purchaseRestored" : "purchaseNotFound"
+            AptabaseAnalytics.shared.trackEvent(isPro ? .restore_succeeded : .restore_not_found)
         } catch {
+            AptabaseAnalytics.shared.trackEvent(.restore_failed)
             purchaseMessage = "restoreFailed"
         }
     }

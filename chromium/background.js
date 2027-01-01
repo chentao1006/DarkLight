@@ -10,6 +10,50 @@ const MODE_INHERIT = 'inherit';
 const PREPAINT_SCRIPT_PREFIX = 'dark-light-prepaint-';
 const APTABASE_APP_KEY = 'A-SH-bbdd4c14987492eff040d704134d6906';
 const APTABASE_EVENTS_URL = 'https://appstats.ct106.cc/api/v0/events';
+const USAGE_EVENTS = new Set([
+  'extension_started',
+  'extension_installed',
+  'extension_updated',
+  'popup_opened',
+  'options_opened',
+  'options_requested',
+  'language_changed',
+  'extension_enabled',
+  'extension_disabled',
+  'schedule_changed',
+  'site_rule_added',
+  'site_rule_edited',
+  'site_rule_deleted',
+  'site_rule_enabled',
+  'site_rule_disabled',
+  'site_rule_subdomains_enabled',
+  'site_rule_subdomains_disabled',
+  'site_rule_form_opened',
+  'site_rule_edit_opened',
+  'site_rule_form_invalid',
+  'site_rule_form_cancelled',
+  'settings_save_failed',
+  'rule_backup_export_requested',
+  'rule_backup_export_download_started',
+  'rule_backup_import_requested',
+  'rule_backup_import_invalid',
+  'rule_backup_import_cancelled',
+  'rule_backup_import_save_failed',
+  'rule_backup_import_keep',
+  'rule_backup_import_update',
+  'rule_backup_import_replace',
+  'default_mode_force_dark',
+  'default_mode_force_light',
+  'default_mode_follow_system',
+  'default_mode_time_based',
+  'default_mode_preserve_site',
+  'site_mode_force_dark',
+  'site_mode_force_light',
+  'site_mode_follow_system',
+  'site_mode_time_based',
+  'site_mode_preserve_site',
+  'site_mode_inherit',
+]);
 const APTABASE_EXTENSION_STARTED_DATE_KEY = 'aptabaseExtensionStartedDate';
 const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`;
 
@@ -25,32 +69,37 @@ function setBadgeOff() {
   chrome.tabs.query({}, (tabs) => tabs.forEach((tab) => refreshBadgeForTab(tab.id, tab.url)));
 }
 
-function trackAptabaseEvent(eventName) {
-  const manifest = chrome.runtime.getManifest();
-  const event = {
-    timestamp: new Date().toISOString(),
-    sessionId: APTABASE_SESSION_ID,
-    eventName,
-    systemProps: {
-      locale: navigator.language || 'unknown',
-      osName: navigator.platform || 'browser',
-      osVersion: 'unknown',
-      deviceModel: 'browser-extension',
-      isDebug: false,
-      appVersion: manifest.version,
-      sdkVersion: `dark-light-extension@${manifest.version}`
-    }
-  };
+async function trackAptabaseEvent(eventName) {
+  if (!USAGE_EVENTS.has(eventName)) return;
+  try {
+    const manifest = chrome.runtime.getManifest();
+    const event = {
+      timestamp: new Date().toISOString(),
+      sessionId: APTABASE_SESSION_ID,
+      eventName,
+      systemProps: {
+        locale: navigator.language || 'unknown',
+        osName: navigator.platform || 'browser',
+        osVersion: 'unknown',
+        deviceModel: 'chromium-extension',
+        isDebug: false,
+        appVersion: manifest.version,
+        sdkVersion: `dark-light-extension@${manifest.version}`
+      }
+    };
 
-  void fetch(APTABASE_EVENTS_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'App-Key': APTABASE_APP_KEY
-    },
-    credentials: 'omit',
-    body: JSON.stringify([event])
-  }).catch(() => {});
+    await fetch(APTABASE_EVENTS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'App-Key': APTABASE_APP_KEY
+      },
+      credentials: 'omit',
+      body: JSON.stringify([event])
+    });
+  } catch (_) {
+    // Analytics is best effort, never part of the feature transaction.
+  }
 }
 
 function trackExtensionStartedOncePerDay() {
@@ -140,7 +189,10 @@ function refreshBadgeForTabId(tabId) {
   });
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details?.reason === 'install') void trackAptabaseEvent('extension_installed');
+  if (details?.reason === 'update') void trackAptabaseEvent('extension_updated');
+  trackExtensionStartedOncePerDay();
   setBadgeOff();
   syncPrepaintContentScripts();
 });
@@ -171,6 +223,21 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'trackUsageEvent') {
+    // Content scripts and web pages are deliberately not telemetry sources.
+    // Never accept arbitrary event names or additional message properties.
+    const trustedUI = (!sender?.id || sender.id === chrome.runtime.id) &&
+      ['popup.html', 'options.html'].some(page => sender?.url === chrome.runtime.getURL(page));
+    if (!trustedUI || !USAGE_EVENTS.has(message.eventName)) {
+      sendResponse({ ok: false });
+      return;
+    }
+    // Return true so MV3 can finish the asynchronous telemetry request even
+    // if the popup closes. No user action waits for this response.
+    void trackAptabaseEvent(message.eventName).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
   if (message.action === 'getPageHostname') {
     let hostname = '';
     try {
@@ -450,6 +517,34 @@ function migrateLegacySettings(result) {
   });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
   const validDefaultModes = [MODE_FOLLOW_SYSTEM, MODE_FORCE_DARK, MODE_FORCE_LIGHT, MODE_TIME_BASED, MODE_PRESERVE_SITE];
   const validRuleModes = [...validDefaultModes, MODE_INHERIT];
@@ -458,6 +553,7 @@ function normalizeSettings(settings) {
     defaultMode: validDefaultModes.includes(settings?.defaultMode) ? settings.defaultMode : MODE_FOLLOW_SYSTEM,
     darkTimeStart: normalizeTime(settings?.darkTimeStart, '19:00'),
     darkTimeEnd: normalizeTime(settings?.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
     siteRules: []
   };
 
@@ -468,7 +564,8 @@ function normalizeSettings(settings) {
         pattern: normalizePattern(rule.pattern),
         mode: validRuleModes.includes(rule.mode) ? rule.mode : MODE_FOLLOW_SYSTEM,
         enabled: rule.enabled !== false,
-        matchSubdomains: rule.matchSubdomains !== false
+        matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
       }))
       .filter((rule) => rule.pattern);
   }

@@ -61,13 +61,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Light is currently disabled in Safari. You can turn it on in Preferences.",
         "proTitle": "Dark Light Premium",
         "proIntro": "Unlock more ways to control your web appearance.",
-        "premiumFeatureModes": "Automatically follow system appearance or a schedule; keep a site’s original design when desired.",
+        "premiumFeatureModes": "Switch automatically by your own schedule.",
+        "premiumFeatureThemes": "Choose pure black, soft dark or warm dark themes; adjust brightness, contrast and warmth for each website.",
+        "premiumThemeOLED": "Pure black",
+        "premiumThemeSoft": "Soft dark",
+        "premiumThemeWarm": "Warm dark",
         "premiumFeatureRules": "Keep a rule for every website, beyond the 3 free rules.",
         "premiumFeatureImportExport": "Back up your rules and transfer them to another device.",
         "premiumFeatureICloud": "Keep website rules in sync across Safari devices with iCloud.",
         "proUnlocked": "Premium is unlocked.",
         "proLocked": "One-time purchase · No subscription",
-        "premiumFeatureMacApps": "Set themes for unlimited Mac apps and let them follow the system (experimental).",
+        "premiumFeatureMacApps": "Set themes for unlimited Mac apps and switch by time (experimental).",
         "proPriceLoading": "Loading price…",
         "proPriceRetry": "Retry loading price",
         "purchaseUnavailable": "The App Store price is unavailable. Try again.",
@@ -115,13 +119,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "暗光当前处于关闭状态。你可以在偏好设置中启用它。",
         "proTitle": "暗光高级版",
         "proIntro": "解锁更多网页外观控制方式。",
-        "premiumFeatureModes": "随系统或设定时间自动切换网页深浅色，也可保留网站原有设计。",
+        "premiumFeatureModes": "按自定义时间自动切换网页深浅色。",
+        "premiumFeatureThemes": "纯黑、柔和深色及暖色主题，按网站独立调整亮度、对比度和暖色调。",
+        "premiumThemeOLED": "纯黑",
+        "premiumThemeSoft": "柔和深色",
+        "premiumThemeWarm": "暖色深色",
         "premiumFeatureRules": "突破免费版 3 条规则限制，为每个网站保留所需外观。",
         "premiumFeatureImportExport": "备份规则，轻松转移到其他设备。",
         "premiumFeatureICloud": "通过 iCloud 在 Safari 设备间自动同步网站规则。",
         "proUnlocked": "高级版已解锁。",
         "proLocked": "一次购买，无需订阅",
-        "premiumFeatureMacApps": "为无限个 Mac 应用设置主题，并随系统自动切换（实验性）。",
+        "premiumFeatureMacApps": "为无限个 Mac 应用设置主题，并按时间自动切换（实验性）。",
         "proPriceLoading": "正在加载价格…",
         "proPriceRetry": "重新加载价格",
         "purchaseUnavailable": "暂时无法获取 App Store 价格，请重试。",
@@ -169,13 +177,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Lightは現在Safariで無効になっています。環境設定で有効にすることができます。",
         "proTitle": "Dark Light Premium",
         "proIntro": "ウェブの表示をもっと自由に。",
-        "premiumFeatureModes": "システムや時刻に合わせて自動切替。サイト本来のデザインも維持。",
+        "premiumFeatureModes": "設定した時刻に合わせて自動切替。",
+        "premiumFeatureThemes": "漆黒、ソフトダーク、暖色ダーク。サイトごとに明るさ、コントラスト、暖色を調整。",
+        "premiumThemeOLED": "漆黒",
+        "premiumThemeSoft": "ソフトダーク",
+        "premiumThemeWarm": "暖色ダーク",
         "premiumFeatureRules": "無料版の3件を超えて、サイトごとのルールを保存。",
         "premiumFeatureImportExport": "ルールをバックアップし、別のデバイスに移行。",
         "premiumFeatureICloud": "iCloudでSafariデバイス間のサイトルールを同期。",
         "proUnlocked": "Premiumはロック解除済みです。",
         "proLocked": "買い切り・サブスクリプション不要",
-        "premiumFeatureMacApps": "Macアプリのテーマを無制限に設定し、システムに連動（実験的）。",
+        "premiumFeatureMacApps": "Macアプリのテーマを無制限に設定し、時刻に合わせて切替（実験的）。",
         "proPriceLoading": "価格を読み込み中…",
         "proPriceRetry": "価格を再読み込み",
         "purchaseUnavailable": "App Storeの価格を取得できません。再試行してください。",
@@ -220,13 +232,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Light가 현재 Safari에서 비활성화되어 있습니다. 환경설정에서 켤 수 있습니다.",
         "proTitle": "Dark Light Premium",
         "proIntro": "웹 화면을 더 자유롭게 제어하세요.",
-        "premiumFeatureModes": "시스템이나 시간에 따라 자동으로 전환하고 사이트 원래 디자인을 유지하세요.",
+        "premiumFeatureModes": "지정한 시간에 자동 전환하세요.",
+        "premiumFeatureThemes": "완전한 검정, 부드러운 어두운 테마, 따뜻한 어두운 테마. 사이트별 밝기, 대비, 따뜻함 조정.",
+        "premiumThemeOLED": "완전한 검정",
+        "premiumThemeSoft": "부드러운 어두움",
+        "premiumThemeWarm": "따뜻한 어두움",
         "premiumFeatureRules": "무료 규칙 3개 제한 없이 사이트별 규칙을 저장하세요.",
         "premiumFeatureImportExport": "규칙을 백업하고 다른 기기로 옮기세요.",
         "premiumFeatureICloud": "iCloud로 Safari 기기 간 사이트 규칙을 동기화하세요.",
         "proUnlocked": "Premium이 잠금 해제되었습니다.",
         "proLocked": "일회성 구매 · 구독 없음",
-        "premiumFeatureMacApps": "Mac 앱 테마를 무제한으로 설정하고 시스템에 맞춰 전환하세요(실험적).",
+        "premiumFeatureMacApps": "Mac 앱 테마를 무제한으로 설정하고 시간에 맞춰 전환하세요(실험적).",
         "proPriceLoading": "가격 불러오는 중…",
         "proPriceRetry": "가격 다시 불러오기",
         "purchaseUnavailable": "App Store 가격을 불러올 수 없습니다. 다시 시도하세요.",
@@ -271,13 +287,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Light está actualmente deshabilitado en Safari. Puedes activarlo en Preferencias.",
         "proTitle": "Dark Light Premium",
         "proIntro": "Desbloquea más opciones para controlar la apariencia web.",
-        "premiumFeatureModes": "Sigue automáticamente el sistema o un horario y conserva el diseño original cuando quieras.",
+        "premiumFeatureModes": "Cambia automáticamente según tu horario.",
+        "premiumFeatureThemes": "Negro puro, oscuro suave y oscuro cálido; ajusta el brillo, contraste y calidez por sitio.",
+        "premiumThemeOLED": "Negro puro",
+        "premiumThemeSoft": "Oscuro suave",
+        "premiumThemeWarm": "Oscuro cálido",
         "premiumFeatureRules": "Supera el límite de 3 reglas gratuitas y guarda reglas para cada sitio.",
         "premiumFeatureImportExport": "Haz copias de seguridad de tus reglas y llévalas a otro dispositivo.",
         "premiumFeatureICloud": "Sincroniza las reglas entre dispositivos Safari con iCloud.",
         "proUnlocked": "Premium está desbloqueado.",
         "proLocked": "Pago único · Sin suscripción",
-        "premiumFeatureMacApps": "Configura temas para apps Mac sin límite y sigue el sistema (experimental).",
+        "premiumFeatureMacApps": "Configura temas para apps Mac sin límite y cambia por horario (experimental).",
         "proPriceLoading": "Cargando precio…",
         "proPriceRetry": "Volver a cargar el precio",
         "purchaseUnavailable": "El precio de App Store no está disponible. Inténtalo de nuevo.",
@@ -322,13 +342,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Light est actuellement désactivé dans Safari. Vous pouvez l\'activer dans les Préférences.",
         "proTitle": "Dark Light Premium",
         "proIntro": "Débloquez davantage de réglages d’apparence web.",
-        "premiumFeatureModes": "Suivez automatiquement le système ou un horaire, et gardez le design d’origine si souhaité.",
+        "premiumFeatureModes": "Changez automatiquement selon votre horaire.",
+        "premiumFeatureThemes": "Noir pur, sombre doux et sombre chaud ; ajustez la luminosité, le contraste et la chaleur par site.",
+        "premiumThemeOLED": "Noir pur",
+        "premiumThemeSoft": "Sombre doux",
+        "premiumThemeWarm": "Sombre chaud",
         "premiumFeatureRules": "Dépassez les 3 règles gratuites et enregistrez une règle pour chaque site.",
         "premiumFeatureImportExport": "Sauvegardez vos règles et transférez-les vers un autre appareil.",
         "premiumFeatureICloud": "Synchronisez vos règles entre appareils Safari avec iCloud.",
         "proUnlocked": "Premium est débloqué.",
         "proLocked": "Achat unique · Sans abonnement",
-        "premiumFeatureMacApps": "Thèmes pour un nombre illimité d’apps Mac et suivi du système (expérimental).",
+        "premiumFeatureMacApps": "Thèmes illimités pour les apps Mac et changement selon l’heure (expérimental).",
         "proPriceLoading": "Chargement du prix…",
         "proPriceRetry": "Recharger le prix",
         "purchaseUnavailable": "Le prix App Store est indisponible. Réessayez.",
@@ -373,13 +397,17 @@ let localizedStrings: [String: [String: String]] = [
         "statusOffMac": "Dark Light ist derzeit in Safari deaktiviert. Sie können es in den Einstellungen einschalten.",
         "proTitle": "Dark Light Premium",
         "proIntro": "Mehr Möglichkeiten zur Steuerung des Website-Erscheinungsbilds.",
-        "premiumFeatureModes": "Automatisch dem System oder Zeitplan folgen und bei Bedarf das Originaldesign behalten.",
+        "premiumFeatureModes": "Automatisch nach deinem Zeitplan wechseln.",
+        "premiumFeatureThemes": "Reines Schwarz, sanft dunkles und warm dunkles Design; Helligkeit, Kontrast und Wärme je Website ändern.",
+        "premiumThemeOLED": "Reines Schwarz",
+        "premiumThemeSoft": "Sanft dunkel",
+        "premiumThemeWarm": "Warm dunkel",
         "premiumFeatureRules": "Speichere Regeln für jede Website, über die 3 kostenlosen Regeln hinaus.",
         "premiumFeatureImportExport": "Sichere Regeln und übertrage sie auf andere Geräte.",
         "premiumFeatureICloud": "Synchronisiere Website-Regeln über iCloud auf Safari-Geräten.",
         "proUnlocked": "Premium ist freigeschaltet.",
         "proLocked": "Einmalkauf · Kein Abo",
-        "premiumFeatureMacApps": "Themes für unbegrenzt viele Mac-Apps und automatische Systemanpassung (experimentell).",
+        "premiumFeatureMacApps": "Designs für unbegrenzt viele Mac-Apps und zeitgesteuerter Wechsel (experimentell).",
         "proPriceLoading": "Preis wird geladen…",
         "proPriceRetry": "Preis erneut laden",
         "purchaseUnavailable": "App-Store-Preis nicht verfügbar. Bitte erneut versuchen.",
@@ -469,11 +497,13 @@ class SetupViewModel: ObservableObject {
     }
     
     func openPreferences() {
+        AptabaseAnalytics.shared.trackEvent(.safari_settings_requested)
         #if os(macOS)
         preferencesMessage = t("openingSafariExtensions")
         SFSafariApplication.showPreferencesForExtension(withIdentifier: extensionBundleIdentifier) { error in
             DispatchQueue.main.async {
                 if let error {
+                    AptabaseAnalytics.shared.trackEvent(.safari_settings_open_failed)
                     if (error as NSError).domain == SFErrorDomain {
                         // The same error makes the settings pane unreachable for a
                         // disabled extension, so point to it instead.
@@ -484,6 +514,7 @@ class SetupViewModel: ObservableObject {
                     self.activateSafari()
                     return
                 }
+                AptabaseAnalytics.shared.trackEvent(.safari_settings_opened)
                 self.preferencesMessage = self.t("safariExtensionsOpenRequested")
                 self.refreshExtensionState()
             }
@@ -498,13 +529,15 @@ class SetupViewModel: ObservableObject {
         ].compactMap { URL(string: $0) }
         
         func tryOpenURL(at index: Int) {
-            guard index < urls.count else { 
+            guard index < urls.count else {
+                AptabaseAnalytics.shared.trackEvent(.safari_settings_open_failed)
                 exit(0)
             }
             UIApplication.shared.open(urls[index], options: [:]) { success in
                 if !success {
                     tryOpenURL(at: index + 1)
                 } else {
+                    AptabaseAnalytics.shared.trackEvent(.safari_settings_opened)
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         exit(0)
                     }
@@ -516,6 +549,7 @@ class SetupViewModel: ObservableObject {
     }
     
     func openSafari() {
+        AptabaseAnalytics.shared.trackEvent(.safari_open_requested)
         #if os(macOS)
         activateSafari {
             DispatchQueue.main.async {
@@ -916,7 +950,7 @@ struct PremiumDetailsView: View {
     @Environment(\.dismiss) private var dismiss
     
     private var featureKeys: [String] {
-        var keys = ["premiumFeatureModes", "premiumFeatureRules", "premiumFeatureImportExport", "premiumFeatureICloud"]
+        var keys = ["premiumFeatureThemes", "premiumFeatureModes", "premiumFeatureRules", "premiumFeatureImportExport", "premiumFeatureICloud"]
         #if os(macOS)
         keys.insert("premiumFeatureMacApps", at: 2)
         #endif
@@ -924,7 +958,35 @@ struct PremiumDetailsView: View {
     }
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 20) {
+        #if os(macOS)
+        sheetContent.frame(width: 460, alignment: .leading)
+        #else
+        ScrollView { sheetContent.frame(maxWidth: .infinity, alignment: .leading) }
+        #endif
+    }
+
+    private func themeSample(_ key: String, background: Color, foreground: Color) -> some View {
+        VStack(alignment: .leading, spacing: 7) {
+            VStack(alignment: .leading, spacing: 5) {
+                Circle().fill(foreground).frame(width: 7, height: 7)
+                RoundedRectangle(cornerRadius: 2).fill(foreground.opacity(0.75)).frame(height: 5)
+                RoundedRectangle(cornerRadius: 2).fill(foreground.opacity(0.36)).frame(height: 4).padding(.trailing, 18)
+                RoundedRectangle(cornerRadius: 2).fill(foreground.opacity(0.36)).frame(height: 4).padding(.trailing, 8)
+            }
+            .padding(10)
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .background(background, in: RoundedRectangle(cornerRadius: 8))
+            Text(viewModel.t(key))
+                .font(.caption)
+                .foregroundColor(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var sheetContent: some View {
+        VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 6) {
                     Text(viewModel.t("proTitle"))
@@ -944,6 +1006,11 @@ struct PremiumDetailsView: View {
             }
             
             
+            HStack(alignment: .top, spacing: 10) {
+                themeSample("premiumThemeOLED", background: .black, foreground: Color(red: 0.93, green: 0.93, blue: 0.93))
+                themeSample("premiumThemeSoft", background: Color(red: 0.15, green: 0.16, blue: 0.18), foreground: Color(red: 0.88, green: 0.88, blue: 0.89))
+                themeSample("premiumThemeWarm", background: Color(red: 0.13, green: 0.10, blue: 0.09), foreground: Color(red: 0.94, green: 0.89, blue: 0.83))
+            }
             VStack(alignment: .leading, spacing: 10) {
                 ForEach(featureKeys, id: \.self) { key in
                     Label(viewModel.t(key), systemImage: "checkmark.circle.fill")
@@ -956,7 +1023,13 @@ struct PremiumDetailsView: View {
             Divider()
             
             if proStore.isPro {
-                Toggle(isOn: $proStore.iCloudSyncEnabled) {
+                Toggle(isOn: Binding(
+                    get: { proStore.iCloudSyncEnabled },
+                    set: { enabled in
+                        proStore.iCloudSyncEnabled = enabled
+                        AptabaseAnalytics.shared.trackEvent(enabled ? .host_icloud_sync_enabled : .host_icloud_sync_disabled)
+                    }
+                )) {
                     VStack(alignment: .leading, spacing: 3) {
                         Text(viewModel.t("iCloudSync"))
                             .font(.subheadline)
@@ -1011,14 +1084,10 @@ struct PremiumDetailsView: View {
         }
         .padding(24)
         .onAppear {
+            AptabaseAnalytics.shared.trackEvent(.premium_viewed)
             proStore.refreshICloudSyncEnabled()
             Task { await proStore.loadProductIfNeeded() }
         }
-        #if os(macOS)
-        .frame(width: 460, alignment: .leading)
-        #else
-        .frame(maxWidth: .infinity, alignment: .leading)
-        #endif
     }
 }
 

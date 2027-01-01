@@ -266,3 +266,16 @@ test('popup keeps the spinner through stale native reads and cache events', asyn
   assert.equal(toggle.disabled, false);
   assert.equal(toggle.checked, false);
 });
+
+test('personalized dark themes survive iCloud reconciliation and uploads', async () => {
+  const warm = {preset:'warm',brightness:92,contrast:106,warmth:25};
+  const oled = {preset:'oled',brightness:100,contrast:100,warmth:0};
+  const mine = {...settings({...rule('local.example'),darkTheme:oled}),darkTheme:warm};
+  const cloud = {...settings({...rule('cloud.example'),darkTheme:warm}),darkTheme:oled};
+  const app = safari(mine, {ok:true,settings:cloud});
+  await app.refresh();
+  assert.equal(app.settings.darkTheme.preset,'warm');
+  assert.deepEqual(app.settings.siteRules.find(rule=>rule.pattern==='local.example').darkTheme,oled);
+  assert.deepEqual(app.settings.siteRules.find(rule=>rule.pattern==='cloud.example').darkTheme,warm);
+  assert.deepEqual(app.pushes.at(-1),app.settings);
+});

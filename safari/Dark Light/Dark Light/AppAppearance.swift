@@ -55,13 +55,16 @@ final class LaunchAtLoginController: ObservableObject {
     }
 
     func setEnabled(_ enabled: Bool) {
+        AptabaseAnalytics.shared.trackEvent(enabled ? .login_item_enable_requested : .login_item_disable_requested)
         guard #available(macOS 13.0, *) else {
             let didUpdate = SMLoginItemSetEnabled(Self.helperBundleIdentifier as CFString, enabled)
             if didUpdate {
+                AptabaseAnalytics.shared.trackEvent(.login_item_updated)
                 UserDefaults.standard.set(enabled, forKey: Self.legacyEnabledDefaultsKey)
                 errorMessage = nil
             } else {
                 errorMessage = "macOS could not update the login item."
+                AptabaseAnalytics.shared.trackEvent(.login_item_update_failed)
             }
             refresh()
             return
@@ -87,8 +90,10 @@ final class LaunchAtLoginController: ObservableObject {
                 try previous.unregister()
             }
             errorMessage = nil
+            AptabaseAnalytics.shared.trackEvent(service.status == .requiresApproval ? .login_item_approval_required : .login_item_updated)
         } catch {
             errorMessage = error.localizedDescription
+            AptabaseAnalytics.shared.trackEvent(.login_item_update_failed)
         }
         refresh()
     }
@@ -111,7 +116,7 @@ enum AppAppearanceMode: String, Codable, CaseIterable, Identifiable {
 
     var id: String { rawValue }
 
-    var requiresPremium: Bool { self == .followSystem }
+    var requiresPremium: Bool { self == .timeBased }
 
     var menuTag: Int {
         switch self {
@@ -264,7 +269,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
     private let scheduleStorageKey = "DarkLight.appAppearanceSchedule.v1"
     private let premiumAccessStorageKey = "DarkLight.appAppearancePremiumAccess.v1"
     private let enabledStorageKey = "DarkLight.appAppearanceEnabled.v1"
-    private let grandfatheredStorageKey = "DarkLight.appAppearanceGrandfatheredApps.v1"
+    private let grandfatheredStorageKey = "DarkLight.appAppearanceGrandfatheredTimeRules.v2"
     /// Apps that already used a now Premium-only mode before it became Premium.
     /// They keep it until the user switches that app to another mode or removes it.
     private var grandfatheredApps: Set<String> = []
@@ -300,7 +305,11 @@ final class AppAppearanceController: NSObject, ObservableObject {
     }
 
     var hasActiveFilterRules: Bool {
-        isEnabled && rules.contains { $0.isEnabled && $0.mode != .preserveApp && canUse($0.mode, for: $0.bundleIdentifier) }
+        isEnabled && permittedRules.contains { $0.isEnabled && $0.mode != .preserveApp && canUse($0.mode, for: $0.bundleIdentifier) }
+    }
+
+    private var permittedRules: [AppAppearanceRule] {
+        hasPremiumAccess ? rules : Array(rules.prefix(Self.freeAppRuleLimit))
     }
 
     var canAddAnotherApp: Bool {
@@ -309,6 +318,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
 
     func setEnabled(_ enabled: Bool) {
         guard isEnabled != enabled else { return }
+        AptabaseAnalytics.shared.trackEvent(enabled ? .mac_app_control_enabled : .mac_app_control_disabled)
         isEnabled = enabled
         UserDefaults.standard.set(enabled, forKey: enabledStorageKey)
         updateTrackingState()
@@ -427,7 +437,9 @@ final class AppAppearanceController: NSObject, ObservableObject {
         }
         // This is the system-owned prompt. Dark Light never reads or stores
         // captured pixels outside of the short-lived GPU texture.
+        AptabaseAnalytics.shared.trackEvent(.screen_capture_permission_requested)
         let requestWasAccepted = CGRequestScreenCaptureAccess()
+        AptabaseAnalytics.shared.trackEvent(requestWasAccepted ? .screen_capture_permission_granted : .screen_capture_permission_not_granted)
         if !requestWasAccepted {
             statusMessage = screenCaptureRequestPendingMessage
             // TCC only presents the system consent prompt once. After a prior
@@ -538,26 +550,42 @@ final class AppAppearanceController: NSObject, ObservableObject {
         remove(rule)
     }
 
+    private func trackRuleMode(_ mode: AppAppearanceMode) {
+        let event: AptabaseAnalytics.Event
+        switch mode {
+        case .forceDark: event = .mac_app_mode_force_dark
+        case .forceLight: event = .mac_app_mode_force_light
+        case .followSystem: event = .mac_app_mode_follow_system
+        case .timeBased: event = .mac_app_mode_time_based
+        case .preserveApp: event = .mac_app_mode_preserve
+        }
+        AptabaseAnalytics.shared.trackEvent(event)
+    }
+
     @discardableResult
     func addRule(for app: AppAppearanceCandidate, mode: AppAppearanceMode) -> Bool {
         if mode == .preserveApp {
+            trackRuleMode(mode)
             if let existingRule = rules.first(where: { $0.bundleIdentifier == app.bundleIdentifier }) {
                 remove(existingRule)
             }
             return true
         }
-        guard canUse(mode, for: app.bundleIdentifier) else { return false }
+        guard canUse(mode, for: app.bundleIdentifier) else { AptabaseAnalytics.shared.trackEvent(.mac_app_rule_premium_blocked); return false }
         if mode != rules.first(where: { $0.bundleIdentifier == app.bundleIdentifier })?.mode {
             revokeGrandfathering(for: app.bundleIdentifier)
         }
         if let index = rules.firstIndex(where: { $0.bundleIdentifier == app.bundleIdentifier }) {
+            AptabaseAnalytics.shared.trackEvent(.mac_app_rule_edited)
             rules[index].appName = app.appName
             rules[index].mode = mode
             rules[index].isEnabled = true
         } else {
-            guard canAddAnotherApp else { return false }
+            guard canAddAnotherApp else { AptabaseAnalytics.shared.trackEvent(.mac_app_rule_limit_blocked); return false }
+            AptabaseAnalytics.shared.trackEvent(.mac_app_rule_added)
             rules.append(AppAppearanceRule(bundleIdentifier: app.bundleIdentifier, appName: app.appName, mode: mode, isEnabled: true))
         }
+        trackRuleMode(mode)
         persistRules()
         updateTrackingState()
         refreshNow()
@@ -567,6 +595,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
     func setEnabled(_ enabled: Bool, for rule: AppAppearanceRule) {
         guard let index = rules.firstIndex(where: { $0.id == rule.id }) else { return }
         rules[index].isEnabled = enabled
+        AptabaseAnalytics.shared.trackEvent(enabled ? .mac_app_rule_enabled : .mac_app_rule_disabled)
         persistRules()
         updateTrackingState()
         refreshNow()
@@ -574,6 +603,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
 
     func setMode(_ mode: AppAppearanceMode, for rule: AppAppearanceRule) {
         if mode == .preserveApp {
+            trackRuleMode(mode)
             remove(rule)
             return
         }
@@ -583,6 +613,8 @@ final class AppAppearanceController: NSObject, ObservableObject {
         }
         rules[index].mode = mode
         rules[index].isEnabled = true
+        AptabaseAnalytics.shared.trackEvent(.mac_app_rule_edited)
+        trackRuleMode(mode)
         persistRules()
         updateTrackingState()
         refreshNow()
@@ -597,6 +629,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
             schedule.darkEndMinutes = minutes
         }
         persistSchedule()
+        AptabaseAnalytics.shared.trackEvent(.mac_app_schedule_changed)
         refreshNow()
     }
 
@@ -606,6 +639,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
     }
 
     func remove(_ rule: AppAppearanceRule) {
+        AptabaseAnalytics.shared.trackEvent(.mac_app_rule_deleted)
         rules.removeAll { $0.id == rule.id }
         revokeGrandfathering(for: rule.bundleIdentifier)
         persistRules()
@@ -614,6 +648,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
     }
 
     func pause() {
+        AptabaseAnalytics.shared.trackEvent(.mac_app_rules_paused)
         rules = rules.map { rule in
             var changed = rule
             changed.isEnabled = false
@@ -762,7 +797,7 @@ final class AppAppearanceController: NSObject, ObservableObject {
     }
 
     private func visibleTargets() -> [FilterTarget] {
-        let enabledRules = Dictionary(uniqueKeysWithValues: rules.filter(\.isEnabled).map { ($0.bundleIdentifier, $0) })
+        let enabledRules = Dictionary(uniqueKeysWithValues: permittedRules.filter(\.isEnabled).map { ($0.bundleIdentifier, $0) })
         let applicationsByPID = Dictionary(uniqueKeysWithValues: NSWorkspace.shared.runningApplications.compactMap { app -> (pid_t, String)? in
             guard let bundleIdentifier = app.bundleIdentifier else { return nil }
             return (app.processIdentifier, bundleIdentifier)
@@ -863,9 +898,9 @@ final class AppAppearanceController: NSObject, ObservableObject {
         case .forceLight:
             return .forceLight
         case .followSystem:
-            guard canUse(.followSystem, for: rule.bundleIdentifier) else { return nil }
             return systemUsesDarkAppearance ? .forceDark : .forceLight
         case .timeBased:
+            guard canUse(.timeBased, for: rule.bundleIdentifier) else { return nil }
             return isWithinDarkSchedule ? .forceDark : .forceLight
         case .preserveApp:
             return nil
@@ -1529,8 +1564,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "升级高级版即可为不限数量的应用设置主题。",
                 "upgrade": "了解高级版",
                 "premiumBadge": "高级版",
-                "premiumModeTitle": "“跟随系统外观”为高级版功能",
-                "premiumModeDetail": "升级高级版即可让应用随系统外观自动切换深浅色。"
+                "premiumModeTitle": "“定时切换”为高级版功能",
+                "premiumModeDetail": "升级高级版即可让应用按自定义时间自动切换深浅色。"
             ],
             "ja": [
                 "title": "アプリテーマ管理",
@@ -1570,8 +1605,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Premium にアップグレードすると、無制限のアプリにテーマを設定できます。",
                 "upgrade": "Premium を見る",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "「システムに従う」は Premium 機能です",
-                "premiumModeDetail": "Premium にアップグレードすると、アプリをシステムの外観に合わせて自動で切り替えられます。"
+                "premiumModeTitle": "「時刻で切り替え」は Premium 機能です",
+                "premiumModeDetail": "Premium にアップグレードすると、設定した時刻に合わせてアプリの外観を自動で切り替えられます。"
             ],
             "ko": [
                 "title": "앱 테마 제어",
@@ -1611,8 +1646,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Premium으로 업그레이드하면 앱 수 제한 없이 테마를 설정할 수 있습니다.",
                 "upgrade": "Premium 알아보기",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "‘시스템 따르기’는 Premium 기능입니다",
-                "premiumModeDetail": "Premium으로 업그레이드하면 앱이 시스템 모양에 맞춰 자동으로 전환됩니다."
+                "premiumModeTitle": "‘시간에 따라 전환’은 Premium 기능입니다",
+                "premiumModeDetail": "Premium으로 업그레이드하면 지정한 시간에 앱의 모양이 자동 전환됩니다."
             ],
             "es": [
                 "title": "Control de tema de apps",
@@ -1652,8 +1687,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Actualiza a Premium para configurar temas en un número ilimitado de apps.",
                 "upgrade": "Ver Premium",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "«Seguir al sistema» es una función Premium",
-                "premiumModeDetail": "Actualiza a Premium para que las apps cambien automáticamente con la apariencia del sistema."
+                "premiumModeTitle": "«Cambiar por horario» es una función Premium",
+                "premiumModeDetail": "Actualiza a Premium para cambiar la apariencia de las apps automáticamente según un horario."
             ],
             "fr": [
                 "title": "Contrôle du thème des apps",
@@ -1693,8 +1728,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Passez à Premium pour définir un thème pour un nombre illimité d’apps.",
                 "upgrade": "Voir Premium",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "« Suivre le système » est une fonction Premium",
-                "premiumModeDetail": "Passez à Premium pour que les apps suivent automatiquement l’apparence du système."
+                "premiumModeTitle": "« Changer selon l’heure » est une fonction Premium",
+                "premiumModeDetail": "Passez à Premium pour changer automatiquement l’apparence des apps selon un horaire."
             ],
             "de": [
                 "title": "App-Themensteuerung",
@@ -1734,8 +1769,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Mit Premium können Sie für unbegrenzt viele Apps Themen festlegen.",
                 "upgrade": "Premium ansehen",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "„System folgen“ ist eine Premium-Funktion",
-                "premiumModeDetail": "Mit Premium wechseln Apps automatisch mit dem System-Erscheinungsbild."
+                "premiumModeTitle": "„Nach Zeitplan wechseln“ ist eine Premium-Funktion",
+                "premiumModeDetail": "Mit Premium wechseln Apps automatisch nach deinem Zeitplan."
             ],
             "en": [
                 "title": "App Theme Control",
@@ -1775,8 +1810,8 @@ enum AppThemeControlStrings {
                 "limitDetail": "Upgrade to Premium to set themes for unlimited apps.",
                 "upgrade": "View Premium",
                 "premiumBadge": "Premium",
-                "premiumModeTitle": "Follow System is a Premium feature",
-                "premiumModeDetail": "Upgrade to Premium to have apps switch automatically with the system appearance."
+                "premiumModeTitle": "Scheduled switching is a Premium feature",
+                "premiumModeDetail": "Upgrade to Premium to have apps switch automatically on your own schedule."
             ]
         ]
         return localized[language]?[key] ?? localized["en"]![key]!

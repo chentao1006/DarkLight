@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "深色时间段"
   },
-  "proBadge": { "message": "高级版" },
+  "proBadge": {
+    "message": "高级版"
+  },
   "useDefault": {
     "message": "使用默认模式"
   },
@@ -127,10 +129,10 @@
     "message": "高级版已解锁，iCloud 同步未开启。"
   },
   "proStatusLocked": {
-    "message": "免费版支持 3 条网站规则。高级版解锁自动切换主题、无限规则、备份与 iCloud 同步。"
+    "message": "免费版支持 3 条网站规则及所有基础模式。高级版解锁个性化深色主题、定时切换、无限规则、备份及 iCloud 同步。"
   },
   "proRuleLimitAlert": {
-    "message": "免费版最多支持 3 条网站规则。解锁高级版可使用无限规则、导入导出和 iCloud 同步。"
+    "message": "免费版支持 3 条网站规则。高级版解锁无限规则、深色主题调节、定时切换、备份及 iCloud 同步。"
   },
   "openPremiumFailed": {
     "message": "无法打开暗光。请手动打开暗光并选择高级版。"
@@ -157,9 +159,51 @@
     "message": "添加新域名，同域名使用导入的规则"
   },
   "importReplace": {
-    "message": "全部替换，包括网站规则、默认模式和深色时段"
+    "message": "替换全部规则、默认模式、深色时间及主题设置"
   },
   "importSaveFailed": {
     "message": "导入保存失败，请检查同步存储空间。"
+  },
+  "darkThemeTitle": {
+    "message": "深色主题"
+  },
+  "darkThemeDetail": {
+    "message": "选择预设或调节参数。网页显示为深色时生效。"
+  },
+  "themePreset_standard": {
+    "message": "标准"
+  },
+  "themePreset_oled": {
+    "message": "纯黑（OLED）"
+  },
+  "themePreset_soft": {
+    "message": "柔和深色"
+  },
+  "themePreset_warm": {
+    "message": "暖色深色"
+  },
+  "themeBrightness": {
+    "message": "亮度"
+  },
+  "themeContrast": {
+    "message": "对比度"
+  },
+  "themeWarmth": {
+    "message": "暖色调"
+  },
+  "themePreview": {
+    "message": "预览 · 阅读示例"
+  },
+  "themeOverride": {
+    "message": "为此网站使用独立主题"
+  },
+  "themeUpgrade": {
+    "message": "解锁主题自定义"
+  },
+  "manageThemes": {
+    "message": "深色主题与规则"
+  },
+  "themePreviewOnly": {
+    "message": "仅预览。升级高级版后可将主题应用到网页。"
   }
 }

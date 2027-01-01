@@ -52,6 +52,7 @@ function options(platform, initial, device = {}) {
   });
   vm.runInContext(fs.readFileSync(platforms[platform] + '/options.js', 'utf8'), context);
   vm.runInContext('settings = initial; render = closeRuleForm = () => {}', context);
+  if (platform === 'Safari') vm.runInContext('entitlements = {supportsPro: true, isPro: true}', context);
   state.export = async () => { await context.exportRules(); return state.blob?.text(); };
   state.import = text => context.importRules({ target: { files: [new Blob([text])] } });
   return state;
@@ -125,5 +126,21 @@ test('Safari on iPhone and desktop-mode iPad keeps file sharing', async () => {
     await page.export();
     assert.equal(page.shared, true);
     assert.equal(page.download, undefined);
+  }
+});
+
+test('Optional personalized palettes survive all cross-browser v2 backup transfers', async () => {
+  const themed = { ...backup, darkTheme: {preset: 'warm', brightness: 91, contrast: 108, warmth: 27},
+    siteRules: backup.siteRules.map((rule, index) => index === 0
+      ? { ...rule, darkTheme: {preset: 'oled', brightness: 100, contrast: 100, warmth: 0} }
+      : rule) };
+  for (const from of Object.keys(platforms)) {
+    for (const to of Object.keys(platforms)) {
+      const target = options(to, { ...backup, siteRules: [] });
+      target.strategy = 'replace';
+      await target.import(await options(from, themed).export());
+      assert.deepEqual(target.writes, [themed]);
+      assert.deepEqual(JSON.parse(await target.export()).settings, themed);
+    }
   }
 });

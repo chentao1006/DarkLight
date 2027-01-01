@@ -1,7 +1,6 @@
 const SETTINGS_KEY = 'darkLightSettings';
 const ENABLED_KEY = 'darkLightEnabled';
 const ENTITLEMENTS_KEY = 'darkLightEntitlements';
-const LEGACY_FOLLOW_SYSTEM_KEY = 'darkLightLegacyFollowSystem';
 const SAFARI_NATIVE_APP_ID = 'com.ct106.darklight.Extension';
 
 const SETTINGS_VERSION = 2;
@@ -15,11 +14,83 @@ const PREPAINT_SCRIPT_PREFIX = 'dark-light-prepaint-';
 const FREE_RULE_LIMIT = 3;
 const APTABASE_APP_KEY = 'A-SH-bbdd4c14987492eff040d704134d6906';
 const APTABASE_EVENTS_URL = 'https://appstats.ct106.cc/api/v0/events';
+const USAGE_EVENTS = new Set([
+  'extension_started',
+  'extension_installed',
+  'extension_updated',
+  'popup_opened',
+  'options_opened',
+  'options_requested',
+  'language_changed',
+  'extension_enabled',
+  'extension_disabled',
+  'schedule_changed',
+  'site_rule_added',
+  'site_rule_edited',
+  'site_rule_deleted',
+  'site_rule_enabled',
+  'site_rule_disabled',
+  'site_rule_subdomains_enabled',
+  'site_rule_subdomains_disabled',
+  'site_rule_form_opened',
+  'site_rule_edit_opened',
+  'site_rule_form_invalid',
+  'site_rule_form_cancelled',
+  'settings_save_failed',
+  'rule_backup_export_requested',
+  'rule_backup_export_download_started',
+  'rule_backup_import_requested',
+  'rule_backup_import_invalid',
+  'rule_backup_import_cancelled',
+  'rule_backup_import_save_failed',
+  'rule_backup_import_keep',
+  'rule_backup_import_update',
+  'rule_backup_import_replace',
+  'default_mode_force_dark',
+  'default_mode_force_light',
+  'default_mode_follow_system',
+  'default_mode_time_based',
+  'default_mode_preserve_site',
+  'site_mode_force_dark',
+  'site_mode_force_light',
+  'site_mode_follow_system',
+  'site_mode_time_based',
+  'site_mode_preserve_site',
+  'site_mode_inherit',
+  'premium_requested',
+  'premium_handoff_native',
+  'premium_handoff_fallback',
+  'premium_handoff_failed',
+  'premium_feature_blocked',
+  'icloud_sync_enable_requested',
+  'icloud_sync_disable_requested',
+  'icloud_sync_change_failed',
+  'icloud_sync_enabled',
+  'icloud_sync_disabled',
+  'icloud_reconcile_succeeded',
+  'icloud_reconcile_failed',
+  'icloud_settings_write_succeeded',
+  'icloud_settings_write_failed',
+  'rule_backup_export_shared',
+  'rule_backup_export_cancelled',
+  'rule_backup_export_share_failed',
+  'global_theme_changed',
+  'site_theme_override_saved',
+  'site_theme_override_removed',
+  'theme_preset_standard',
+  'theme_preset_oled',
+  'theme_preset_soft',
+  'theme_preset_warm',
+  'theme_brightness_adjusted',
+  'theme_contrast_adjusted',
+  'theme_warmth_adjusted',
+]);
 const APTABASE_EXTENSION_STARTED_DATE_KEY = 'aptabaseExtensionStartedDate';
 const APTABASE_SESSION_ID = `${Math.floor(Date.now() / 1000)}${String(Math.floor(Math.random() * 100000000)).padStart(8, '0')}`;
 // Only reconcile cloud data once per background-page lifetime.  Repeatedly
 // pulling it during entitlement refreshes can overwrite edits made locally.
 let hasReconciledICloudSettings = false;
+let lastReconcileFailureAt = -Infinity;
 
 const PREPAINT_CSS_BY_MODE = {
   [MODE_FORCE_LIGHT]: 'prepaint-force-light.css',
@@ -34,32 +105,37 @@ function setBadgeOff() {
   chrome.tabs.query({}, (tabs) => tabs.forEach((tab) => refreshBadgeForTab(tab.id, tab.url)));
 }
 
-function trackAptabaseEvent(eventName) {
-  const manifest = chrome.runtime.getManifest();
-  const event = {
-    timestamp: new Date().toISOString(),
-    sessionId: APTABASE_SESSION_ID,
-    eventName,
-    systemProps: {
-      locale: navigator.language || 'unknown',
-      osName: navigator.platform || 'browser',
-      osVersion: 'unknown',
-      deviceModel: 'browser-extension',
-      isDebug: false,
-      appVersion: manifest.version,
-      sdkVersion: `dark-light-extension@${manifest.version}`
-    }
-  };
+async function trackAptabaseEvent(eventName) {
+  if (!USAGE_EVENTS.has(eventName)) return;
+  try {
+    const manifest = chrome.runtime.getManifest();
+    const event = {
+      timestamp: new Date().toISOString(),
+      sessionId: APTABASE_SESSION_ID,
+      eventName,
+      systemProps: {
+        locale: navigator.language || 'unknown',
+        osName: navigator.platform || 'browser',
+        osVersion: 'unknown',
+        deviceModel: 'safari-extension',
+        isDebug: false,
+        appVersion: manifest.version,
+        sdkVersion: `dark-light-extension@${manifest.version}`
+      }
+    };
 
-  void fetch(APTABASE_EVENTS_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'App-Key': APTABASE_APP_KEY
-    },
-    credentials: 'omit',
-    body: JSON.stringify([event])
-  }).catch(() => {});
+    await fetch(APTABASE_EVENTS_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'App-Key': APTABASE_APP_KEY
+      },
+      credentials: 'omit',
+      body: JSON.stringify([event])
+    });
+  } catch (_) {
+    // Analytics is best effort, never part of the feature transaction.
+  }
 }
 
 function trackExtensionStartedOncePerDay() {
@@ -146,10 +222,10 @@ function refreshBadgeForTab(tabId, url) {
       chrome.action.setBadgeText({ text: '', tabId });
       return;
     }
-    loadSettings((settings) => {
-      const badge = resolveBadgeForUrl(url, settings);
+    loadSettings((settings) => getStoredEntitlements((entitlements) => {
+      const badge = resolveBadgeForUrl(url, settingsForRendering(settings, entitlements));
       if (badge) setBadgeState(tabId, null, badge.mode, badge.isSiteRule);
-    });
+    }));
   });
 }
 
@@ -159,16 +235,14 @@ function refreshBadgeForTabId(tabId) {
   });
 }
 
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener((details) => {
+  if (details?.reason === 'install') void trackAptabaseEvent('extension_installed');
+  if (details?.reason === 'update') void trackAptabaseEvent('extension_updated');
+  trackExtensionStartedOncePerDay();
   setBadgeOff();
   syncPrepaintContentScripts();
 });
 chrome.runtime.onInstalled.addListener(refreshProStateAndSync);
-chrome.runtime.onInstalled.addListener(() => {
-  loadLegacyFollowSystem((legacyFollowSystem) => {
-    getStoredEntitlements((entitlements) => setStoredEntitlements({ ...entitlements, legacyFollowSystem }));
-  });
-});
 chrome.runtime.onStartup.addListener(() => {
   trackExtensionStartedOncePerDay();
   setBadgeOff();
@@ -187,16 +261,17 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.storage.onChanged.addListener((changes, namespace) => {
-  if (namespace !== 'local' || !changes[ENABLED_KEY]) return;
+  if (namespace !== 'local') return;
+  const changed = changes[ENTITLEMENTS_KEY];
+  const entitlementChanged = changed && (changed.oldValue?.isPro !== changed.newValue?.isPro ||
+    changed.oldValue?.supportsPro !== changed.newValue?.supportsPro);
+  if (!changes[ENABLED_KEY] && !entitlementChanged) return;
   syncPrepaintContentScripts();
   chrome.tabs.query({}, (tabs) => tabs.forEach((tab) => refreshBadgeForTab(tab.id, tab.url)));
 });
 
 chrome.storage.onChanged.addListener((changes, namespace) => {
   if (namespace === 'sync' && changes[SETTINGS_KEY]) {
-    if (changes[SETTINGS_KEY].newValue?.defaultMode !== MODE_FOLLOW_SYSTEM) {
-      revokeLegacyFollowSystem();
-    }
     pushSettingsToICloud(changes[SETTINGS_KEY].newValue);
     syncPrepaintContentScripts(changes[SETTINGS_KEY].newValue);
     chrome.tabs.query({}, (tabs) => tabs.forEach((tab) => refreshBadgeForTab(tab.id, tab.url)));
@@ -204,6 +279,21 @@ chrome.storage.onChanged.addListener((changes, namespace) => {
 });
 
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+  if (message.action === 'trackUsageEvent') {
+    // Content scripts and web pages are deliberately not telemetry sources.
+    // Never accept arbitrary event names or additional message properties.
+    const trustedUI = (!sender?.id || sender.id === chrome.runtime.id) &&
+      ['popup.html', 'options.html'].some(page => sender?.url === chrome.runtime.getURL(page));
+    if (!trustedUI || !USAGE_EVENTS.has(message.eventName)) {
+      sendResponse({ ok: false });
+      return;
+    }
+    // Return true so MV3 can finish the asynchronous telemetry request even
+    // if the popup closes. No user action waits for this response.
+    void trackAptabaseEvent(message.eventName).then(() => sendResponse({ ok: true }));
+    return true;
+  }
+
   if (message.action === 'getPageHostname') {
     let hostname = '';
     try {
@@ -278,13 +368,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'setICloudSyncEnabled') {
+    trackAptabaseEvent(message.enabled === true ? 'icloud_sync_enable_requested' : 'icloud_sync_disable_requested');
     sendNativeMessage({ action: 'setICloudSyncEnabled', enabled: message.enabled === true }, (response) => {
       if (response?.ok !== true) {
+        trackAptabaseEvent('icloud_sync_change_failed');
         console.warn('[DarkLight] iCloud sync update failed', response?.error);
         sendResponse(response);
         return;
       }
       storeEntitlementsFromNative(response, (entitlements) => {
+        trackAptabaseEvent(entitlements.iCloudSyncEnabled ? 'icloud_sync_enabled' : 'icloud_sync_disabled');
         if (entitlements.isPro && entitlements.iCloudSyncEnabled) {
           // Enabling sync must never make an empty or stale cloud record win
           // over rules that already exist on this device.
@@ -301,12 +394,15 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.action === 'openPremium') {
+    trackAptabaseEvent('premium_requested');
     sendNativeMessage({ action: 'openPremium' }, (response) => {
       if (response?.ok === true) {
+        trackAptabaseEvent('premium_handoff_native');
         sendResponse(response);
         return;
       }
       openPremiumDeepLinkFallback((fallbackResponse) => {
+        trackAptabaseEvent(fallbackResponse?.ok === true ? 'premium_handoff_fallback' : 'premium_handoff_failed');
         sendResponse(fallbackResponse);
       });
     });
@@ -331,8 +427,8 @@ function openPremiumDeepLinkFallback(callback) {
 
 function defaultEntitlements() {
   return {
-    supportsPro: false,
-    isPro: true,
+    supportsPro: true,
+    isPro: false,
     iCloudSyncEnabled: false,
     source: 'local',
     checkedAt: 0
@@ -343,7 +439,7 @@ function getStoredEntitlements(callback) {
   chrome.storage.local.get([ENTITLEMENTS_KEY], (result) => {
     callback({
       ...defaultEntitlements(),
-      ...(result[ENTITLEMENTS_KEY] || {})
+      ...(result[ENTITLEMENTS_KEY]?.supportsPro === true ? result[ENTITLEMENTS_KEY] : {})
     });
   });
 }
@@ -355,41 +451,14 @@ function setStoredEntitlements(entitlements, callback) {
 }
 
 function storeEntitlementsFromNative(response, callback) {
-  loadLegacyFollowSystem((legacyFollowSystem) => {
-    const entitlements = {
-      supportsPro: true,
-      isPro: response.isPro === true,
-      iCloudSyncEnabled: response?.iCloudSyncEnabled === true,
-      legacyFollowSystem,
-      source: 'native',
-      checkedAt: Date.now()
-    };
-    setStoredEntitlements(entitlements, callback);
-  });
-}
-
-// Follow System became a Premium default mode. Users whose default was already
-// Follow System keep it until they switch the default to another mode.
-function loadLegacyFollowSystem(callback) {
-  chrome.storage.local.get([LEGACY_FOLLOW_SYSTEM_KEY], (result) => {
-    if (typeof result[LEGACY_FOLLOW_SYSTEM_KEY] === 'boolean') {
-      callback(result[LEGACY_FOLLOW_SYSTEM_KEY]);
-      return;
-    }
-    chrome.storage.sync.get([SETTINGS_KEY], (syncResult) => {
-      const legacyFollowSystem = syncResult[SETTINGS_KEY]?.defaultMode === MODE_FOLLOW_SYSTEM;
-      chrome.storage.local.set({ [LEGACY_FOLLOW_SYSTEM_KEY]: legacyFollowSystem }, () => callback(legacyFollowSystem));
-    });
-  });
-}
-
-function revokeLegacyFollowSystem() {
-  chrome.storage.local.get([LEGACY_FOLLOW_SYSTEM_KEY], (result) => {
-    if (result[LEGACY_FOLLOW_SYSTEM_KEY] === false) return;
-    chrome.storage.local.set({ [LEGACY_FOLLOW_SYSTEM_KEY]: false }, () => {
-      getStoredEntitlements((entitlements) => setStoredEntitlements({ ...entitlements, legacyFollowSystem: false }));
-    });
-  });
+  const entitlements = {
+    supportsPro: true,
+    isPro: response.isPro === true,
+    iCloudSyncEnabled: response?.iCloudSyncEnabled === true,
+    source: 'native',
+    checkedAt: Date.now()
+  };
+  setStoredEntitlements(entitlements, callback);
 }
 
 function refreshProStateAndSync(callback) {
@@ -422,6 +491,15 @@ function hasSiteRules(settings) {
 // rule on another.  When the same host exists on both devices, the local edit
 // wins; unrelated rules from both devices are retained.
 function reconcileSettingsWithICloud(callback) {
+  const originalCallback = callback;
+  callback = (result, success) => {
+    if (success) trackAptabaseEvent('icloud_reconcile_succeeded');
+    else if (Date.now() - lastReconcileFailureAt >= 60000) {
+      lastReconcileFailureAt = Date.now();
+      trackAptabaseEvent('icloud_reconcile_failed');
+    }
+    originalCallback?.(result, success);
+  };
   pullSettingsFromICloud((cloudSettings, didRead) => {
     if (!didRead) {
       // A transport error is not an empty cloud snapshot.
@@ -502,7 +580,9 @@ function pushSettingsToICloud(settings) {
 
   getStoredEntitlements((entitlements) => {
     if (!entitlements.isPro || !entitlements.iCloudSyncEnabled) return;
-    sendNativeMessage({ action: 'setCloudSettings', settings }, () => {});
+    sendNativeMessage({ action: 'setCloudSettings', settings }, response => {
+      trackAptabaseEvent(response?.ok === true ? 'icloud_settings_write_succeeded' : 'icloud_settings_write_failed');
+    });
   });
 }
 
@@ -526,6 +606,17 @@ function sendNativeMessage(message, callback) {
 }
 
 
+function settingsForRendering(settings, entitlements) {
+  if (!entitlements.supportsPro || entitlements.isPro) return settings;
+  return {
+    ...settings,
+    defaultMode: settings.defaultMode === MODE_TIME_BASED ? MODE_FOLLOW_SYSTEM : settings.defaultMode,
+    siteRules: settings.siteRules.slice(0, FREE_RULE_LIMIT).map(rule => ({
+      ...rule, mode: rule.mode === MODE_TIME_BASED ? MODE_FOLLOW_SYSTEM : rule.mode
+    }))
+  };
+}
+
 function syncPrepaintContentScripts(settingsOverride) {
   if (!chrome.scripting?.getRegisteredContentScripts) return;
 
@@ -533,9 +624,7 @@ function syncPrepaintContentScripts(settingsOverride) {
   const applySettingsForState = (settings, enabled) => {
     getStoredEntitlements((entitlements) => {
       let finalSettings = normalizeSettings(settings);
-      if (entitlements.supportsPro && !entitlements.isPro) {
-        finalSettings.siteRules = finalSettings.siteRules.slice(0, FREE_RULE_LIMIT);
-      }
+      finalSettings = settingsForRendering(finalSettings, entitlements);
       const scripts = enabled ? buildPrepaintContentScripts(finalSettings) : [];
 
       chrome.scripting.getRegisteredContentScripts({}, (registeredScripts) => {
@@ -715,6 +804,34 @@ function migrateLegacySettings(result) {
   });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
   const validDefaultModes = [MODE_FOLLOW_SYSTEM, MODE_FORCE_DARK, MODE_FORCE_LIGHT, MODE_TIME_BASED, MODE_PRESERVE_SITE];
   const validRuleModes = [...validDefaultModes, MODE_INHERIT];
@@ -723,6 +840,7 @@ function normalizeSettings(settings) {
     defaultMode: validDefaultModes.includes(settings?.defaultMode) ? settings.defaultMode : MODE_FOLLOW_SYSTEM,
     darkTimeStart: normalizeTime(settings?.darkTimeStart, '19:00'),
     darkTimeEnd: normalizeTime(settings?.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
     siteRules: []
   };
   if (Array.isArray(settings?.siteRules)) {
@@ -731,7 +849,8 @@ function normalizeSettings(settings) {
       pattern: normalizePattern(rule.pattern),
       mode: validRuleModes.includes(rule.mode) ? rule.mode : MODE_FOLLOW_SYSTEM,
       enabled: rule.enabled !== false,
-      matchSubdomains: rule.matchSubdomains !== false
+      matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
     })).filter((rule) => rule.pattern);
   }
   return normalized;

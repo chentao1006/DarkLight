@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "ダーク時間"
   },
-  "proBadge": { "message": "プレミアム" },
+  "proBadge": {
+    "message": "プレミアム"
+  },
   "useDefault": {
     "message": "デフォルトを使用"
   },
@@ -127,7 +129,7 @@
     "message": "新しいドメインを追加し、一致するルールを更新"
   },
   "importReplace": {
-    "message": "全ルール、デフォルトモード、ダーク時間帯を置き換える"
+    "message": "すべてのルール、既定モード、ダーク時間、テーマ設定を置換"
   },
   "importSaveFailed": {
     "message": "保存できませんでした。同期ストレージの空き容量を確認してください。"
@@ -136,12 +138,57 @@
     "message": "有効な Dark Light JSON ファイルを選択してください。"
   },
   "proStatusLocked": {
-    "message": "無料版はサイトルール3件まで。Premiumで自動テーマ、無制限ルール、バックアップ、iCloud同期を解放。"
+    "message": "無料：サイトルール3件と基本モード。Premium：ダークテーマの調整、時刻設定、無制限ルール、バックアップ、iCloud同期。"
   },
   "buyPremium": {
     "message": "Premiumを見る"
   },
   "openPremiumFailed": {
     "message": "Dark Lightを開けません。アプリを開いてPremiumを選択してください。"
+  },
+  "darkThemeTitle": {
+    "message": "ダークテーマ"
+  },
+  "darkThemeDetail": {
+    "message": "プリセットを選択または調整します。サイトのダーク表示時に適用されます。"
+  },
+  "themePreset_standard": {
+    "message": "標準"
+  },
+  "themePreset_oled": {
+    "message": "漆黒（OLED）"
+  },
+  "themePreset_soft": {
+    "message": "ソフトダーク"
+  },
+  "themePreset_warm": {
+    "message": "暖色ダーク"
+  },
+  "themeBrightness": {
+    "message": "明るさ"
+  },
+  "themeContrast": {
+    "message": "コントラスト"
+  },
+  "themeWarmth": {
+    "message": "暖色"
+  },
+  "themePreview": {
+    "message": "プレビュー・読書例"
+  },
+  "themeOverride": {
+    "message": "このサイト専用のテーマを使う"
+  },
+  "themeUpgrade": {
+    "message": "テーマのカスタマイズを解除"
+  },
+  "manageThemes": {
+    "message": "ダークテーマとルール"
+  },
+  "themePreviewOnly": {
+    "message": "プレビューのみ。Premium でテーマをサイトに適用できます。"
+  },
+  "proRuleLimitAlert": {
+    "message": "無料はサイトルール3件まで。Premiumでは無制限のルール、テーマ調整、時刻設定、バックアップ、iCloud同期が利用できます。"
   }
 }

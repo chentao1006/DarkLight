@@ -4,20 +4,39 @@ const SETTINGS_VERSION = 2;
 const FREE_RULE_LIMIT = 3;
 const SAFARI_NATIVE_APP_ID = 'com.ct106.darklight.Extension';
 const VALID_DEFAULT_MODES = ['forceDark', 'forceLight', 'followSystem', 'timeBased', 'preserveSite'];
-const PRO_MODES = new Set(['followSystem', 'timeBased', 'preserveSite']);
+const PRO_MODES = new Set(['timeBased']);
 const PREMIUM_AUTO_REFRESH_INTERVAL_MS = 2000;
 const PREMIUM_AUTO_REFRESH_TIMEOUT_MS = 120000;
 
 let settings = null;
 let editingRuleId = null;
-let entitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
+let entitlements = { supportsPro: true, isPro: false, iCloudSyncEnabled: false };
 let premiumAutoRefreshTimer = null;
 let premiumAutoRefreshStartedAt = 0;
 let premiumOpenInFlight = false;
 let pendingSync = null;
 let syncRevision = 0;
 
+// Only fixed, anonymous feature actions may be reported. Never pass page URLs,
+// rule contents, backup contents, or user-entered strings to telemetry.
+function trackUsage(eventName) {
+  try {
+    chrome.runtime.sendMessage?.({ action: 'trackUsageEvent', eventName }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch (_) {
+    // Analytics is best effort and must not interrupt the feature.
+  }
+}
+
+function trackModeUsage(scope, mode) {
+  const suffix = { forceDark: 'force_dark', forceLight: 'force_light', followSystem: 'follow_system',
+    timeBased: 'time_based', preserveSite: 'preserve_site', inherit: 'inherit' }[mode];
+  if (suffix && (scope === 'default_mode_' || scope === 'site_mode_')) trackUsage(scope + suffix);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  trackUsage('options_opened');
   await I18n.init();
 
   const extLangSwitcher = document.getElementById('extLangSwitcher');
@@ -29,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         language: e.target.value
       }, resolve));
       await I18n.init();
+      trackUsage('language_changed');
       localize();
       render();
     });
@@ -48,28 +68,33 @@ document.addEventListener('DOMContentLoaded', async () => {
 
 function bindEvents() {
   document.getElementById('defaultMode').addEventListener('change', (event) => {
-    // Grandfathered Follow System only survives while it stays selected;
-    // choosing it again after switching away needs Premium.
-    if (isLockedProMode(event.target.value)
-      || (event.target.value === 'followSystem' && requiresProUpgrade() && settings.defaultMode !== 'followSystem')) {
+    if (isLockedProMode(event.target.value)) {
       event.target.value = settings.defaultMode;
       showProRequired();
       return;
     }
     settings.defaultMode = event.target.value;
-    saveSettings(settings, render);
+    const selectedMode = settings.defaultMode;
+    saveSettings(settings, () => {
+      if (!chrome.runtime.lastError) trackModeUsage('default_mode_', selectedMode);
+      render();
+    });
   });
 
   ['darkTimeStart', 'darkTimeEnd'].forEach((id) => {
     document.getElementById(id).addEventListener('change', () => {
+      if (requiresProUpgrade()) return showProRequired();
       settings.darkTimeStart = normalizeTime(document.getElementById('darkTimeStart').value, '19:00');
       settings.darkTimeEnd = normalizeTime(document.getElementById('darkTimeEnd').value, '07:00');
-      saveSettings(settings, render);
+      saveSettings(settings, () => {
+        if (!chrome.runtime.lastError) trackUsage('schedule_changed');
+        render();
+      });
     });
   });
 
   document.getElementById('addRule').addEventListener('click', () => openRuleForm());
-  document.getElementById('cancelRule').addEventListener('click', closeRuleForm);
+  document.getElementById('cancelRule').addEventListener('click', () => { trackUsage('site_rule_form_cancelled'); closeRuleForm(); });
   document.getElementById('saveRule').addEventListener('click', saveRuleFromForm);
   document.getElementById('buyPremium').addEventListener('click', openPremium);
   document.getElementById('iCloudSync').addEventListener('change', toggleICloudSync);
@@ -82,6 +107,16 @@ function bindEvents() {
     document.getElementById('importFile').click();
   });
   document.getElementById('importFile').addEventListener('change', importRules);
+  bindThemeEditor('globalTheme', () => {
+    if (requiresProUpgrade()) return;
+    settings.darkTheme = readThemeEditor('globalTheme');
+    saveSettings(settings, () => { if (!chrome.runtime.lastError) trackUsage('global_theme_changed'); render(); });
+  });
+  bindThemeEditor('ruleTheme', () => {});
+  document.getElementById('ruleThemeOverride').addEventListener('change', renderThemeEditors);
+  for (const id of ['globalThemeUpgrade','ruleThemeUpgrade']) {
+    document.getElementById(id).addEventListener('click', showProRequired);
+  }
 }
 
 function bindEntitlementRefreshEvents() {
@@ -116,8 +151,11 @@ function render() {
   document.getElementById('defaultMode').value = settings.defaultMode;
   document.getElementById('darkTimeStart').value = settings.darkTimeStart;
   document.getElementById('darkTimeEnd').value = settings.darkTimeEnd;
-  document.getElementById('darkTimeRange').classList.toggle('hidden', settings.defaultMode !== 'timeBased');
+  document.getElementById('darkTimeRange').classList.toggle('hidden', requiresProUpgrade() || !(settings.defaultMode === 'timeBased' ||
+    settings.siteRules.some(rule => rule.enabled && rule.mode === 'timeBased')));
   renderProControls();
+  loadThemeEditor('globalTheme', settings.darkTheme);
+  renderThemeEditors();
   const ruleList = document.getElementById('ruleList');
   ruleList.innerHTML = '';
 
@@ -148,7 +186,8 @@ function render() {
       meta.textContent = [
         modeLabel(rule.mode),
         rule.matchSubdomains ? I18n.getMessage('matchSubdomains') : I18n.getMessage('exactDomainOnly'),
-        rule.enabled ? I18n.getMessage('enabled') : I18n.getMessage('disabled')
+        rule.enabled ? I18n.getMessage('enabled') : I18n.getMessage('disabled'),
+        rule.darkTheme ? I18n.getMessage('themePreset_' + rule.darkTheme.preset) : ''
       ].filter(Boolean).join(' / ');
 
       const actions = document.createElement('div');
@@ -164,7 +203,11 @@ function render() {
       toggleInput.checked = rule.enabled;
       toggleInput.addEventListener('change', () => {
         rule.enabled = toggleInput.checked;
-        saveSettings(settings, render);
+        const enabled = rule.enabled;
+        saveSettings(settings, () => {
+          if (!chrome.runtime.lastError) trackUsage(enabled ? 'site_rule_enabled' : 'site_rule_disabled');
+          render();
+        });
       });
       const toggleTrack = document.createElement('span');
       toggleTrack.className = 'switch-track';
@@ -181,7 +224,10 @@ function render() {
       deleteBtn.addEventListener('click', () => {
         if (!confirmDeleteRule(rule)) return;
         settings.siteRules = settings.siteRules.filter((item) => item.id !== rule.id);
-        saveSettings(settings, render);
+        saveSettings(settings, () => {
+          if (!chrome.runtime.lastError) trackUsage('site_rule_deleted');
+          render();
+        });
       });
 
       main.appendChild(pattern);
@@ -202,6 +248,7 @@ function confirmDeleteRule(rule) {
 }
 
 function openRuleForm(rule) {
+  trackUsage(rule ? 'site_rule_edit_opened' : 'site_rule_form_opened');
   if (!rule && requiresProUpgrade() && settings.siteRules.length >= FREE_RULE_LIMIT) {
     showProRequired();
     return;
@@ -212,6 +259,9 @@ function openRuleForm(rule) {
   // Older rules may still use "Use Default"; show the current default mode instead.
   document.getElementById('ruleMode').value = !rule ? 'forceDark' : rule.mode === 'inherit' ? settings.defaultMode : rule.mode;
   document.getElementById('ruleSubdomains').checked = rule ? rule.matchSubdomains !== false : true;
+  document.getElementById('ruleThemeOverride').checked = !!rule?.darkTheme;
+  loadThemeEditor('ruleTheme', rule?.darkTheme ?? settings.darkTheme);
+  renderThemeEditors();
   document.getElementById('ruleForm').classList.remove('hidden');
   document.getElementById('rulePattern').focus();
 }
@@ -225,13 +275,25 @@ function saveRuleFromForm() {
   const pattern = normalizePattern(document.getElementById('rulePattern').value);
   const mode = document.getElementById('ruleMode').value;
   const matchSubdomains = document.getElementById('ruleSubdomains').checked;
-  if (!pattern || !allowedRuleModes().includes(mode)) return;
+  if (!pattern || !allowedRuleModes().includes(mode)) { trackUsage('site_rule_form_invalid'); return; }
+  const originalRule = settings.siteRules.find(rule => rule.id === editingRuleId);
+  if (isLockedProMode(mode) && (originalRule?.mode !== mode || originalRule?.pattern !== pattern)) {
+    showProRequired(); return;
+  }
+
+  const overrideTheme = !requiresProUpgrade() && document.getElementById('ruleThemeOverride').checked;
+  const applyTheme = target => {
+    if (requiresProUpgrade()) return; // no loss of previously purchased configurations
+    if (overrideTheme) target.darkTheme = readThemeEditor('ruleTheme');
+    else delete target.darkTheme;
+  };
 
   const duplicate = settings.siteRules.find((rule) => rule.pattern === pattern && rule.id !== editingRuleId);
   if (duplicate) {
     duplicate.mode = mode;
     duplicate.enabled = true;
     duplicate.matchSubdomains = matchSubdomains;
+    applyTheme(duplicate);
     settings.siteRules = settings.siteRules.filter((rule) => rule.id !== editingRuleId);
   } else if (editingRuleId) {
     const rule = settings.siteRules.find((item) => item.id === editingRuleId);
@@ -239,23 +301,28 @@ function saveRuleFromForm() {
       rule.pattern = pattern;
       rule.mode = mode;
       rule.matchSubdomains = matchSubdomains;
+      applyTheme(rule);
     }
   } else {
     if (requiresProUpgrade() && settings.siteRules.length >= FREE_RULE_LIMIT) {
       showProRequired();
       return;
     }
-    settings.siteRules.push({
-      id: createId(),
-      pattern,
-      mode,
-      enabled: true,
-      matchSubdomains
-    });
+    const rule = { id: createId(), pattern, mode, enabled: true, matchSubdomains };
+    applyTheme(rule);
+    settings.siteRules.push(rule);
   }
 
+  const edited = !!editingRuleId || !!duplicate;
   closeRuleForm();
-  saveSettings(settings, render);
+  saveSettings(settings, () => {
+    if (!chrome.runtime.lastError) {
+      trackUsage(edited ? 'site_rule_edited' : 'site_rule_added');
+      trackModeUsage('site_mode_', mode);
+      if (!requiresProUpgrade()) trackUsage(overrideTheme ? 'site_theme_override_saved' : 'site_theme_override_removed');
+    }
+    render();
+  });
 }
 
 function renderProControls() {
@@ -273,7 +340,7 @@ function renderProControls() {
       ? I18n.getMessage('proStatusICloudOn') || 'Premium unlocked. iCloud sync is on.'
       : I18n.getMessage('proStatusICloudOff') || 'Premium unlocked. iCloud sync is off.';
   } else {
-    proStatus.textContent = I18n.getMessage('proStatusLocked') || `Free includes ${FREE_RULE_LIMIT} site rules. Premium adds automatic themes, unlimited rules, backup and iCloud sync.`;
+    proStatus.textContent = I18n.getMessage('proStatusLocked') || `Free includes ${FREE_RULE_LIMIT} site rules. Premium adds custom schedules, themes, unlimited rules, backup and iCloud sync.`;
   }
 
   iCloudSync.checked = entitlements.iCloudSyncEnabled;
@@ -364,6 +431,7 @@ async function exportRules() {
     return;
   }
 
+  trackUsage('rule_backup_export_requested');
   const payload = {
     exportedAt: new Date().toISOString(),
     app: 'Dark Light',
@@ -381,11 +449,13 @@ async function exportRules() {
   if (file && navigator.share && (!navigator.canShare || navigator.canShare({ files: [file] }))) {
     try {
       await navigator.share({ files: [file], title: 'Dark Light Rules' });
+      trackUsage('rule_backup_export_shared');
       return;
     } catch (error) {
       // A cancelled share sheet is not an export failure; do not fall through
       // to a blob navigation that iPadOS cannot open.
-      if (error?.name === 'AbortError') return;
+      if (error?.name === 'AbortError') { trackUsage('rule_backup_export_cancelled'); return; }
+      trackUsage('rule_backup_export_share_failed');
     }
   }
 
@@ -396,6 +466,7 @@ async function exportRules() {
   anchor.style.display = 'none';
   document.body.appendChild(anchor);
   anchor.click();
+  trackUsage('rule_backup_export_download_started');
   anchor.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -469,24 +540,28 @@ async function importRules(event) {
   }
   const file = event.target.files[0];
   if (!file) return;
+  trackUsage('rule_backup_import_requested');
   event.target.value = '';
   let imported;
   try {
     imported = parseRuleBackup(await file.text());
   } catch {
+    trackUsage('rule_backup_import_invalid');
     alert(I18n.getMessage('importFailed'));
     return;
   }
   const strategy = await chooseImportStrategy(imported);
-  if (!strategy) return;
+  if (!strategy) { trackUsage('rule_backup_import_cancelled'); return; }
   imported = mergeRuleBackup(settings, imported, strategy);
 
   // Keep the current settings usable if sync storage rejects the backup.
   chrome.storage.sync.set({ [SETTINGS_KEY]: imported }, () => {
     if (chrome.runtime.lastError) {
+      trackUsage('rule_backup_import_save_failed');
       alert(I18n.getMessage('importSaveFailed'));
       return;
     }
+    if (['keep', 'update', 'replace'].includes(strategy)) trackUsage('rule_backup_import_' + strategy);
     settings = imported;
     closeRuleForm();
     render();
@@ -494,6 +569,7 @@ async function importRules(event) {
 }
 
 function showProRequired() {
+  trackUsage('premium_feature_blocked');
   openPremium();
 }
 
@@ -556,7 +632,7 @@ function renderModeOptions(select, isRuleMode) {
   modes.forEach((mode) => {
     const option = document.createElement('option');
     option.value = mode;
-    option.textContent = `${modeLabel(mode)}${!isRuleMode && showsProBadge(mode) ? `（${I18n.getMessage('proBadge') || 'Premium'}）` : ''}`;
+    option.textContent = `${modeLabel(mode)}${showsProBadge(mode) ? `（${I18n.getMessage('proBadge') || 'Premium'}）` : ''}`;
     select.appendChild(option);
   });
   select.value = modes.includes(currentValue) ? currentValue : modes[0];
@@ -614,11 +690,9 @@ function loadEntitlements(callback) {
 
 function normalizeEntitlements(nextEntitlements) {
   return {
-    supportsPro: nextEntitlements?.supportsPro === true,
-    isPro: nextEntitlements?.supportsPro === true ? nextEntitlements?.isPro === true : true,
-    iCloudSyncEnabled: nextEntitlements?.iCloudSyncEnabled === true,
-    // Missing means the background has not decided yet; keep existing users working.
-    legacyFollowSystem: nextEntitlements?.legacyFollowSystem !== false
+    supportsPro: true,
+    isPro: nextEntitlements?.supportsPro === true && nextEntitlements?.isPro === true,
+    iCloudSyncEnabled: nextEntitlements?.iCloudSyncEnabled === true
   };
 }
 
@@ -630,13 +704,12 @@ function allowedDefaultModes() {
   return VALID_DEFAULT_MODES;
 }
 
-// Premium modes keep their badge for free users, including grandfathered Follow System.
+// Mark the scheduled mode as Premium when it cannot be activated.
 function showsProBadge(mode) {
   return PRO_MODES.has(mode) && requiresProUpgrade();
 }
 
 function isLockedProMode(mode) {
-  if (mode === 'followSystem' && entitlements.legacyFollowSystem) return false;
   return PRO_MODES.has(mode) && requiresProUpgrade();
 }
 
@@ -646,7 +719,10 @@ function allowedRuleModes() {
 
 function saveSettings(nextSettings, callback) {
   settings = normalizeSettings(nextSettings);
-  chrome.storage.sync.set({ [SETTINGS_KEY]: settings }, callback);
+  chrome.storage.sync.set({ [SETTINGS_KEY]: settings }, () => {
+    if (chrome.runtime.lastError) trackUsage('settings_save_failed');
+    if (typeof callback === 'function') callback();
+  });
 }
 
 function migrateLegacySettings(result) {
@@ -676,14 +752,43 @@ function migrateLegacySettings(result) {
   });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(nextSettings) {
   const validDefaultModes = allowedDefaultModes();
   const validRuleModes = allowedRuleModes();
   return {
     version: SETTINGS_VERSION,
-    defaultMode: validDefaultModes.includes(nextSettings.defaultMode) && !isLockedProMode(nextSettings.defaultMode) ? nextSettings.defaultMode : 'forceDark',
+    defaultMode: validDefaultModes.includes(nextSettings.defaultMode) ? nextSettings.defaultMode : 'followSystem',
     darkTimeStart: normalizeTime(nextSettings.darkTimeStart, '19:00'),
     darkTimeEnd: normalizeTime(nextSettings.darkTimeEnd, '07:00'),
+    ...darkThemeField(nextSettings?.darkTheme),
     siteRules: Array.isArray(nextSettings.siteRules)
       ? nextSettings.siteRules
         .map((rule) => ({
@@ -691,7 +796,8 @@ function normalizeSettings(nextSettings) {
           pattern: normalizePattern(rule.pattern),
           mode: validRuleModes.includes(rule.mode) ? rule.mode : 'followSystem',
           enabled: rule.enabled !== false,
-          matchSubdomains: rule.matchSubdomains !== false
+          matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
         }))
         .filter((rule) => rule.pattern)
       : []
@@ -721,4 +827,59 @@ function normalizePattern(pattern) {
 
 function createId() {
   return String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+
+// Range controls apply on commit, avoiding continuous writes to Safari sync storage.
+function readThemeEditor(prefix) {
+  const get = key => document.getElementById(prefix + key);
+  return normalizeDarkTheme({ preset: get('Preset').value,
+    brightness: Number(get('Brightness').value), contrast: Number(get('Contrast').value), warmth: Number(get('Warmth').value) });
+}
+function loadThemeEditor(prefix, theme) {
+  const value = normalizeDarkTheme(theme) || darkThemePreset('standard');
+  for (const key of ['preset', 'brightness', 'contrast', 'warmth']) {
+    document.getElementById(prefix + key[0].toUpperCase() + key.slice(1)).value = value[key];
+  }
+  updateThemePreview(prefix);
+}
+function updateThemePreview(prefix) {
+  const theme = readThemeEditor(prefix);
+  const palette = {standard:['#111315','#e7e9ec'],oled:['#000000','#ededed'],soft:['#26282d','#e0e1e4'],warm:['#211b17','#f0e4d4']};
+  const preview = document.getElementById(prefix + 'Preview');
+  const [background, foreground] = palette[theme.preset];
+  preview.style.backgroundColor = background;
+  preview.style.color = foreground;
+  preview.style.filter = `brightness(${theme.brightness}%) contrast(${theme.contrast}%) sepia(${theme.warmth}%)`;
+  for (const key of ['Brightness','Contrast','Warmth']) {
+    document.getElementById(prefix + key + 'Value').textContent = theme[key.toLowerCase()] + '%';
+  }
+}
+function bindThemeEditor(prefix, onCommit) {
+  document.getElementById(prefix + 'Preset').addEventListener('change', event => {
+    loadThemeEditor(prefix, darkThemePreset(event.target.value));
+    if (!requiresProUpgrade() && ['standard','oled','soft','warm'].includes(event.target.value)) trackUsage('theme_preset_' + event.target.value);
+    onCommit();
+  });
+  for (const key of ['Brightness','Contrast','Warmth']) {
+    const slider = document.getElementById(prefix + key);
+    slider.addEventListener('input', () => updateThemePreview(prefix));
+    slider.addEventListener('change', () => {
+      if (!requiresProUpgrade()) trackUsage('theme_' + key.toLowerCase() + '_adjusted');
+      onCommit();
+    });
+  }
+}
+function renderThemeEditors() {
+  const locked = requiresProUpgrade();
+  document.getElementById('ruleThemeOverride').disabled = locked;
+  document.getElementById('globalThemePreviewOnly').classList.toggle('hidden', !locked);
+  for (const prefix of ['globalTheme','ruleTheme']) {
+    const enabled = prefix === 'globalTheme' || document.getElementById('ruleThemeOverride').checked;
+    document.getElementById(prefix + 'Controls').classList.toggle('hidden', prefix === 'ruleTheme' && (!enabled || locked));
+    document.getElementById(prefix + 'Upgrade').classList.toggle('hidden', !locked);
+    for (const key of ['Preset','Brightness','Contrast','Warmth']) {
+      document.getElementById(prefix + key).disabled = !enabled || (locked && prefix === 'ruleTheme');
+    }
+  }
 }

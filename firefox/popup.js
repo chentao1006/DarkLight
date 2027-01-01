@@ -2,7 +2,26 @@ const SETTINGS_KEY = 'darkLightSettings';
 const SETTINGS_VERSION = 2;
 const VALID_DEFAULT_MODES = ['forceDark', 'forceLight', 'followSystem', 'timeBased', 'preserveSite'];
 
+// Only fixed, anonymous feature actions may be reported. Never pass page URLs,
+// rule contents, backup contents, or user-entered strings to telemetry.
+function trackUsage(eventName) {
+  try {
+    chrome.runtime.sendMessage?.({ action: 'trackUsageEvent', eventName }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch (_) {
+    // Analytics is best effort and must not interrupt the feature.
+  }
+}
+
+function trackModeUsage(scope, mode) {
+  const suffix = { forceDark: 'force_dark', forceLight: 'force_light', followSystem: 'follow_system',
+    timeBased: 'time_based', preserveSite: 'preserve_site', inherit: 'inherit' }[mode];
+  if (suffix && (scope === 'default_mode_' || scope === 'site_mode_')) trackUsage(scope + suffix);
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+    trackUsage('popup_opened');
     if (navigator.userAgent.includes('iPhone')) {
         document.body.style.width = '100%';
     }
@@ -15,6 +34,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         extLangSwitcher.addEventListener('change', async (e) => {
             await new Promise(resolve => chrome.storage.local.set({ userLanguage: e.target.value }, resolve));
             await I18n.init();
+            trackUsage('language_changed');
             localize();
             renderModeOptions(defaultMode, false);
             renderModeOptions(siteMode, true);
@@ -35,7 +55,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderMasterSwitch();
     });
     masterSwitch.addEventListener('change', () => {
-        chrome.storage.local.set({ darkLightEnabled: masterSwitch.checked });
+        const enabled = masterSwitch.checked;
+        chrome.storage.local.set({ darkLightEnabled: enabled }, () => {
+            trackUsage(chrome.runtime.lastError ? 'settings_save_failed' : enabled ? 'extension_enabled' : 'extension_disabled');
+        });
         renderMasterSwitch();
     });
 
@@ -101,7 +124,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     defaultMode.addEventListener('change', () => {
         settings.defaultMode = defaultMode.value;
+        const selectedMode = settings.defaultMode;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackModeUsage('default_mode_', selectedMode);
             renderDarkTimeRange();
             renderSiteRule();
             notifyActiveTab();
@@ -111,7 +136,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     [darkTimeStart, darkTimeEnd].forEach((input) => input.addEventListener('change', () => {
         settings.darkTimeStart = normalizeTime(darkTimeStart.value, '19:00');
         settings.darkTimeEnd = normalizeTime(darkTimeEnd.value, '07:00');
-        saveSettings(settings, notifyActiveTab);
+        saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackUsage('schedule_changed');
+            notifyActiveTab();
+        });
     }));
 
     siteMode.addEventListener('change', () => {
@@ -129,13 +157,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const rule = resolveRule(currentHostname, settings, true);
         if (!rule) return;
         rule.matchSubdomains = matchSubdomains.checked;
+        const match = rule.matchSubdomains;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackUsage(match ? 'site_rule_subdomains_enabled' : 'site_rule_subdomains_disabled');
             renderSiteRule();
             notifyActiveTab();
         });
     });
 
     openOptions.addEventListener('click', () => {
+        trackUsage('options_requested');
         chrome.runtime.openOptionsPage();
     });
 
@@ -165,6 +196,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             if (!rule) return;
             rule.enabled = enabled;
             saveSettings(settings, () => {
+                if (!chrome.runtime.lastError) trackUsage(enabled ? 'site_rule_enabled' : 'site_rule_disabled');
                 renderSiteRule();
                 notifyActiveTab();
             });
@@ -189,6 +221,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         matchSubdomains.disabled = false;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) {
+                trackUsage(exactRule ? 'site_rule_edited' : 'site_rule_added');
+                trackModeUsage('site_mode_', mode);
+            }
             renderSiteRule();
             notifyActiveTab();
         });
@@ -275,6 +311,7 @@ function saveSettings(nextSettings, callback) {
     settings = normalized;
     chrome.storage.sync.set({ [SETTINGS_KEY]: normalized }, () => {
         if (chrome.runtime.lastError) {
+            trackUsage('settings_save_failed');
             console.error('[DarkLight] saveSettings error:', chrome.runtime.lastError.message);
         }
         if (typeof callback === 'function') callback();
@@ -308,6 +345,34 @@ function migrateLegacySettings(result) {
     });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
     const validDefaultModes = allowedDefaultModes();
     const validRuleModes = allowedRuleModes();
@@ -316,6 +381,7 @@ function normalizeSettings(settings) {
         defaultMode: validDefaultModes.includes(settings.defaultMode) ? settings.defaultMode : 'followSystem',
         darkTimeStart: normalizeTime(settings.darkTimeStart, '19:00'),
         darkTimeEnd: normalizeTime(settings.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
         siteRules: Array.isArray(settings.siteRules)
             ? settings.siteRules
                 .map((rule) => ({
@@ -323,7 +389,8 @@ function normalizeSettings(settings) {
                     pattern: normalizePattern(rule.pattern),
                     mode: validRuleModes.includes(rule.mode) ? rule.mode : 'followSystem',
                     enabled: rule.enabled !== false,
-                    matchSubdomains: rule.matchSubdomains !== false
+                    matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
                 }))
                 .filter((rule) => rule.pattern)
             : []

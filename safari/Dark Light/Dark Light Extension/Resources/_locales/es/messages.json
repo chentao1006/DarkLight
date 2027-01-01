@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "Horario oscuro"
   },
-  "proBadge": { "message": "Premium" },
+  "proBadge": {
+    "message": "Premium"
+  },
   "useDefault": {
     "message": "Usar predeterminado"
   },
@@ -127,7 +129,7 @@
     "message": "Añadir dominios nuevos y actualizar las reglas coincidentes."
   },
   "importReplace": {
-    "message": "Reemplazar todas las reglas, el modo predeterminado y el horario oscuro."
+    "message": "Reemplazar todas las reglas, modo predeterminado, horas oscuras y temas guardados"
   },
   "importSaveFailed": {
     "message": "No se pudo guardar la importación. Comprueba el espacio de sincronización."
@@ -136,12 +138,57 @@
     "message": "Selecciona un archivo JSON válido de Dark Light."
   },
   "proStatusLocked": {
-    "message": "Gratis: 3 reglas de sitio. Premium añade temas automáticos, reglas ilimitadas, copias e iCloud."
+    "message": "Gratis: 3 reglas y modos básicos. Premium: temas oscuros personalizados, horarios, reglas ilimitadas, copias de seguridad y sincronización con iCloud."
   },
   "buyPremium": {
     "message": "Ver Premium"
   },
   "openPremiumFailed": {
     "message": "No se pudo abrir Dark Light. Abre la app y selecciona Premium."
+  },
+  "darkThemeTitle": {
+    "message": "Tema oscuro"
+  },
+  "darkThemeDetail": {
+    "message": "Elige un tema o ajústalo. Se aplica cuando el sitio se muestra en modo oscuro."
+  },
+  "themePreset_standard": {
+    "message": "Estándar"
+  },
+  "themePreset_oled": {
+    "message": "Negro puro (OLED)"
+  },
+  "themePreset_soft": {
+    "message": "Oscuro suave"
+  },
+  "themePreset_warm": {
+    "message": "Oscuro cálido"
+  },
+  "themeBrightness": {
+    "message": "Brillo"
+  },
+  "themeContrast": {
+    "message": "Contraste"
+  },
+  "themeWarmth": {
+    "message": "Calidez"
+  },
+  "themePreview": {
+    "message": "Vista previa · Ejemplo de lectura"
+  },
+  "themeOverride": {
+    "message": "Usar un tema propio para este sitio"
+  },
+  "themeUpgrade": {
+    "message": "Desbloquear personalización"
+  },
+  "manageThemes": {
+    "message": "Temas oscuros y reglas"
+  },
+  "themePreviewOnly": {
+    "message": "Solo vista previa. Desbloquea Premium para aplicar temas a sitios web."
+  },
+  "proRuleLimitAlert": {
+    "message": "Gratis: hasta 3 reglas. Premium incluye reglas ilimitadas, temas, horarios, copias y sincronización con iCloud."
   }
 }

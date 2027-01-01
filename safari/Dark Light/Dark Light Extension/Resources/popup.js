@@ -4,12 +4,31 @@ const SETTINGS_VERSION = 2;
 const FREE_RULE_LIMIT = 3;
 const SAFARI_NATIVE_APP_ID = 'com.ct106.darklight.Extension';
 const VALID_DEFAULT_MODES = ['forceDark', 'forceLight', 'followSystem', 'timeBased', 'preserveSite'];
-const PRO_MODES = new Set(['followSystem', 'timeBased', 'preserveSite']);
+const PRO_MODES = new Set(['timeBased']);
 const PREMIUM_AUTO_REFRESH_INTERVAL_MS = 2000;
 const PREMIUM_AUTO_REFRESH_TIMEOUT_MS = 120000;
-let currentEntitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
+let currentEntitlements = { supportsPro: true, isPro: false, iCloudSyncEnabled: false };
+
+// Only fixed, anonymous feature actions may be reported. Never pass page URLs,
+// rule contents, backup contents, or user-entered strings to telemetry.
+function trackUsage(eventName) {
+  try {
+    chrome.runtime.sendMessage?.({ action: 'trackUsageEvent', eventName }, () => {
+      void chrome.runtime.lastError;
+    });
+  } catch (_) {
+    // Analytics is best effort and must not interrupt the feature.
+  }
+}
+
+function trackModeUsage(scope, mode) {
+  const suffix = { forceDark: 'force_dark', forceLight: 'force_light', followSystem: 'follow_system',
+    timeBased: 'time_based', preserveSite: 'preserve_site', inherit: 'inherit' }[mode];
+  if (suffix && (scope === 'default_mode_' || scope === 'site_mode_')) trackUsage(scope + suffix);
+}
 
 document.addEventListener('DOMContentLoaded', async () => {
+    trackUsage('popup_opened');
     if (navigator.userAgent.includes('iPhone')) {
         document.body.style.width = '100%';
     }
@@ -25,6 +44,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                 language: e.target.value
             }, resolve));
             await I18n.init();
+            trackUsage('language_changed');
             localize();
             renderICloudSync();
             renderModeOptions(defaultMode, false);
@@ -46,7 +66,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         renderMasterSwitch();
     });
     masterSwitch.addEventListener('change', () => {
-        chrome.storage.local.set({ darkLightEnabled: masterSwitch.checked });
+        const enabled = masterSwitch.checked;
+        chrome.storage.local.set({ darkLightEnabled: enabled }, () => {
+            trackUsage(chrome.runtime.lastError ? 'settings_save_failed' : enabled ? 'extension_enabled' : 'extension_disabled');
+        });
         renderMasterSwitch();
     });
 
@@ -69,7 +92,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     let settings = null;
     let pendingSync = null;
     let syncRevision = 0;
-    let entitlements = { supportsPro: false, isPro: true, iCloudSyncEnabled: false };
+    let entitlements = { supportsPro: true, isPro: false, iCloudSyncEnabled: false };
     let currentHostname = '';
     let premiumAutoRefreshTimer = null;
     let premiumAutoRefreshStartedAt = 0;
@@ -128,16 +151,16 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     defaultMode.addEventListener('change', () => {
-        // Grandfathered Follow System only survives while it stays selected;
-        // choosing it again after switching away needs Premium.
-        if (isLockedProMode(defaultMode.value, entitlements)
-            || (defaultMode.value === 'followSystem' && requiresProUpgrade(entitlements) && settings.defaultMode !== 'followSystem')) {
+        if (isLockedProMode(defaultMode.value, entitlements)) {
+            trackUsage('premium_feature_blocked');
             defaultMode.value = settings.defaultMode;
             openPremium();
             return;
         }
         settings.defaultMode = defaultMode.value;
+        const selectedMode = settings.defaultMode;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackModeUsage('default_mode_', selectedMode);
             renderDarkTimeRange();
             renderSiteRule();
             notifyActiveTab();
@@ -145,9 +168,13 @@ document.addEventListener('DOMContentLoaded', async () => {
     });
 
     [darkTimeStart, darkTimeEnd].forEach((input) => input.addEventListener('change', () => {
+        if (requiresProUpgrade(entitlements)) { trackUsage('premium_feature_blocked'); return openPremium(); }
         settings.darkTimeStart = normalizeTime(darkTimeStart.value, '19:00');
         settings.darkTimeEnd = normalizeTime(darkTimeEnd.value, '07:00');
-        saveSettings(settings, notifyActiveTab);
+        saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackUsage('schedule_changed');
+            notifyActiveTab();
+        });
     }));
 
     siteMode.addEventListener('change', () => {
@@ -165,13 +192,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         const rule = resolveRule(currentHostname, settings, true);
         if (!rule) return;
         rule.matchSubdomains = matchSubdomains.checked;
+        const match = rule.matchSubdomains;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) trackUsage(match ? 'site_rule_subdomains_enabled' : 'site_rule_subdomains_disabled');
             renderSiteRule();
             notifyActiveTab();
         });
     });
 
     openOptions.addEventListener('click', () => {
+        trackUsage('options_requested');
         chrome.runtime.openOptionsPage();
     });
 
@@ -179,6 +209,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     iCloudSync.addEventListener('change', () => {
         if (isICloudSyncLocked(entitlements)) {
+            trackUsage('premium_feature_blocked');
             renderICloudSync();
             openPremium();
             return;
@@ -257,7 +288,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function renderDarkTimeRange() {
-        darkTimeRange.classList.toggle('hidden', settings.defaultMode !== 'timeBased');
+        darkTimeRange.classList.toggle('hidden', requiresProUpgrade(entitlements) || !(settings.defaultMode === 'timeBased' ||
+            settings.siteRules.some(rule => rule.enabled && rule.mode === 'timeBased')));
     }
 
     function renderSiteRule() {
@@ -271,6 +303,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         matchSubdomains.disabled = !isActive;
 
         const activeBanner = document.getElementById('activeBanner');
+        renderDarkTimeRange();
         if (activeBanner && !activeBanner.classList.contains('hidden')) {
             updateActiveBanner(resolveEffectiveMode(currentHostname, settings));
         }
@@ -278,10 +311,15 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     function setSiteRuleEnabled(enabled) {
         const rule = resolveRule(currentHostname, settings, true);
+        if (enabled && rule && isLockedProMode(rule.mode, entitlements)) {
+            trackUsage('premium_feature_blocked');
+            renderSiteRule(); openPremium(); return;
+        }
         if (!enabled || (rule && rule.mode !== 'inherit')) {
             if (!rule) return;
             rule.enabled = enabled;
             saveSettings(settings, () => {
+                if (!chrome.runtime.lastError) trackUsage(enabled ? 'site_rule_enabled' : 'site_rule_disabled');
                 renderSiteRule();
                 notifyActiveTab();
             });
@@ -291,12 +329,17 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
 
     function setRuleForCurrentSite(mode) {
+        if (isLockedProMode(mode, entitlements)) {
+            trackUsage('premium_feature_blocked');
+            renderSiteRule(); openPremium(); return;
+        }
         const exactRule = settings.siteRules.find((rule) => rule.pattern === currentHostname);
         if (exactRule) {
             exactRule.mode = mode;
             exactRule.enabled = true;
         } else {
             if (requiresProUpgrade(entitlements) && settings.siteRules.length >= FREE_RULE_LIMIT) {
+                trackUsage('premium_feature_blocked');
                 renderSiteRule();
                 openPremium();
                 return;
@@ -311,6 +354,10 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         matchSubdomains.disabled = false;
         saveSettings(settings, () => {
+            if (!chrome.runtime.lastError) {
+                trackUsage(exactRule ? 'site_rule_edited' : 'site_rule_added');
+                trackModeUsage('site_mode_', mode);
+            }
             renderSiteRule();
             notifyActiveTab();
         });
@@ -396,6 +443,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         clearInterval(premiumAutoRefreshTimer);
         premiumAutoRefreshTimer = null;
     }
+
+    function notifyActiveTab() {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+            if (tabs[0] && typeof tabs[0].id === 'number') {
+                if (currentHostname && settings) {
+                    chrome.runtime.sendMessage({
+                        action: 'setBadgeState',
+                        tabId: tabs[0].id,
+                        mode: resolveEffectiveMode(currentHostname, settings)
+                    });
+                } else {
+                    chrome.runtime.sendMessage({ action: 'clearBadgeState', tabId: tabs[0].id });
+                }
+                chrome.tabs.sendMessage(tabs[0].id, { action: 'darkLightRefresh' }, () => {
+                    chrome.runtime.lastError;
+                });
+            }
+        });
+    }
+
 });
 
 function localize() {
@@ -405,9 +472,9 @@ function localize() {
 function resolveEffectiveMode(hostname, settings) {
     const rule = resolveRule(hostname, settings, false);
     if (rule && rule.mode !== 'inherit') {
-        return rule.mode;
+        return isLockedProMode(rule.mode) ? 'followSystem' : rule.mode;
     }
-    return settings.defaultMode;
+    return isLockedProMode(settings.defaultMode) ? 'followSystem' : settings.defaultMode;
 }
 
 function updateActiveBanner(mode) {
@@ -476,11 +543,9 @@ function loadEntitlements(callback) {
 
 function normalizeEntitlements(entitlements) {
     return {
-        supportsPro: entitlements?.supportsPro === true,
-        isPro: entitlements?.supportsPro === true ? entitlements?.isPro === true : true,
-        iCloudSyncEnabled: entitlements?.iCloudSyncEnabled === true,
-        // Missing means the background has not decided yet; keep existing users working.
-        legacyFollowSystem: entitlements?.legacyFollowSystem !== false
+        supportsPro: true,
+        isPro: entitlements?.supportsPro === true && entitlements?.isPro === true,
+        iCloudSyncEnabled: entitlements?.iCloudSyncEnabled === true
     };
 }
 
@@ -496,14 +561,13 @@ function allowedDefaultModes(entitlements) {
     return VALID_DEFAULT_MODES;
 }
 
-// Premium modes keep their badge for free users, including grandfathered Follow System.
+// Mark the scheduled mode as Premium when it cannot be activated.
 function showsProBadge(mode, entitlements = currentEntitlements) {
     return PRO_MODES.has(mode) && requiresProUpgrade(entitlements);
 }
 
 function isLockedProMode(mode, entitlements = currentEntitlements) {
-    if (mode === 'followSystem' && entitlements.legacyFollowSystem) return false;
-    return PRO_MODES.has(mode) && requiresProUpgrade(entitlements);
+      return PRO_MODES.has(mode) && requiresProUpgrade(entitlements);
 }
 
 function allowedRuleModes(entitlements) {
@@ -517,7 +581,7 @@ function renderModeOptions(select, isSiteMode) {
     modes.forEach((mode) => {
         const option = document.createElement('option');
         option.value = mode;
-        option.textContent = `${modeLabel(mode)}${!isSiteMode && showsProBadge(mode) ? `（${I18n.getMessage('proBadge') || 'Premium'}）` : ''}`;
+        option.textContent = `${modeLabel(mode)}${showsProBadge(mode) ? `（${I18n.getMessage('proBadge') || 'Premium'}）` : ''}`;
         select.appendChild(option);
     });
     select.value = modes.includes(currentValue) ? currentValue : modes[0];
@@ -525,10 +589,9 @@ function renderModeOptions(select, isSiteMode) {
 
 function saveSettings(nextSettings, callback) {
     const normalized = normalizeSettings(nextSettings);
-    // Update the outer settings reference so subsequent reads see the latest state
-    settings = normalized;
     chrome.storage.sync.set({ [SETTINGS_KEY]: normalized }, () => {
         if (chrome.runtime.lastError) {
+            trackUsage('settings_save_failed');
             console.error('[DarkLight] saveSettings error:', chrome.runtime.lastError.message);
         }
         if (typeof callback === 'function') callback();
@@ -562,14 +625,43 @@ function migrateLegacySettings(result) {
     });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
     const validDefaultModes = allowedDefaultModes(currentEntitlements);
     const validRuleModes = allowedRuleModes(currentEntitlements);
     return {
         version: SETTINGS_VERSION,
-        defaultMode: validDefaultModes.includes(settings.defaultMode) && !isLockedProMode(settings.defaultMode) ? settings.defaultMode : 'forceDark',
+        defaultMode: validDefaultModes.includes(settings.defaultMode) ? settings.defaultMode : 'followSystem',
         darkTimeStart: normalizeTime(settings.darkTimeStart, '19:00'),
         darkTimeEnd: normalizeTime(settings.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
         siteRules: Array.isArray(settings.siteRules)
             ? settings.siteRules
                 .map((rule) => ({
@@ -577,7 +669,8 @@ function normalizeSettings(settings) {
                     pattern: normalizePattern(rule.pattern),
                     mode: validRuleModes.includes(rule.mode) ? rule.mode : 'followSystem',
                     enabled: rule.enabled !== false,
-                    matchSubdomains: rule.matchSubdomains !== false
+                    matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
                 }))
                 .filter((rule) => rule.pattern)
             : []
@@ -617,23 +710,4 @@ function normalizePattern(pattern) {
 
 function createId() {
     return String(Date.now()) + '-' + Math.random().toString(36).slice(2, 8);
-}
-
-function notifyActiveTab() {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
-        if (tabs[0] && typeof tabs[0].id === 'number') {
-            if (currentHostname && settings) {
-                chrome.runtime.sendMessage({
-                    action: 'setBadgeState',
-                    tabId: tabs[0].id,
-                    mode: resolveEffectiveMode(currentHostname, settings)
-                });
-            } else {
-                chrome.runtime.sendMessage({ action: 'clearBadgeState', tabId: tabs[0].id });
-            }
-            chrome.tabs.sendMessage(tabs[0].id, { action: 'darkLightRefresh' }, () => {
-                chrome.runtime.lastError;
-            });
-        }
-    });
 }

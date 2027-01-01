@@ -29,7 +29,9 @@
   "darkTimeRange": {
     "message": "Dark time"
   },
-  "proBadge": { "message": "Premium" },
+  "proBadge": {
+    "message": "Premium"
+  },
   "useDefault": {
     "message": "Use Default"
   },
@@ -127,10 +129,10 @@
     "message": "Premium unlocked. iCloud sync is off."
   },
   "proStatusLocked": {
-    "message": "Free includes 3 site rules. Premium adds automatic themes, unlimited rules, backup and iCloud sync."
+    "message": "Free: 3 site rules and all basic modes. Premium: personalized dark themes, schedules, unlimited rules, backup and iCloud sync."
   },
   "proRuleLimitAlert": {
-    "message": "Free version supports up to 3 site rules. Unlock Premium for unlimited rules, import/export, and iCloud sync."
+    "message": "Free supports 3 site rules. Premium adds unlimited rules, dark theme customization, schedules, backup and iCloud sync."
   },
   "openPremiumFailed": {
     "message": "Could not open Dark Light. Open the app and select Premium."
@@ -157,9 +159,51 @@
     "message": "Add new domains and update matching rules."
   },
   "importReplace": {
-    "message": "Replace all rules, the default mode and the dark time range."
+    "message": "Replace all rules, default mode, dark hours and saved theme settings"
   },
   "importSaveFailed": {
     "message": "Could not save the import. Check available sync storage."
+  },
+  "darkThemeTitle": {
+    "message": "Dark theme"
+  },
+  "darkThemeDetail": {
+    "message": "Choose a preset or tune it. Applies whenever a website is displayed in dark mode."
+  },
+  "themePreset_standard": {
+    "message": "Standard"
+  },
+  "themePreset_oled": {
+    "message": "Pure black (OLED)"
+  },
+  "themePreset_soft": {
+    "message": "Soft dark"
+  },
+  "themePreset_warm": {
+    "message": "Warm dark"
+  },
+  "themeBrightness": {
+    "message": "Brightness"
+  },
+  "themeContrast": {
+    "message": "Contrast"
+  },
+  "themeWarmth": {
+    "message": "Warmth"
+  },
+  "themePreview": {
+    "message": "Preview · Reading sample"
+  },
+  "themeOverride": {
+    "message": "Use a custom theme for this site"
+  },
+  "themeUpgrade": {
+    "message": "Unlock theme customization"
+  },
+  "manageThemes": {
+    "message": "Dark themes & rules"
+  },
+  "themePreviewOnly": {
+    "message": "Preview only. Unlock Premium to apply themes to websites."
   }
 }

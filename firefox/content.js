@@ -260,6 +260,34 @@ function migrateLegacySettings(result) {
   });
 }
 
+
+// Optional v2 fields; legacy backups remain byte-for-byte compatible when absent.
+function darkThemePreset(preset) {
+  const presets = {
+    standard: { preset: 'standard', brightness: 100, contrast: 100, warmth: 0 },
+    oled: { preset: 'oled', brightness: 100, contrast: 100, warmth: 0 },
+    soft: { preset: 'soft', brightness: 100, contrast: 90, warmth: 0 },
+    warm: { preset: 'warm', brightness: 95, contrast: 100, warmth: 22 }
+  };
+  return { ...(presets[preset] || presets.standard) };
+}
+function normalizeDarkTheme(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+  const preset = darkThemePreset(['standard', 'oled', 'soft', 'warm'].includes(value.preset) ? value.preset : 'standard');
+  const clamp = (number, fallback, min, max) => typeof number === 'number' && Number.isFinite(number)
+    ? Math.round(Math.max(min, Math.min(max, number))) : fallback;
+  return {
+    preset: preset.preset,
+    brightness: clamp(value.brightness, preset.brightness, 75, 125),
+    contrast: clamp(value.contrast, preset.contrast, 75, 125),
+    warmth: clamp(value.warmth, preset.warmth, 0, 40)
+  };
+}
+function darkThemeField(value) {
+  const darkTheme = normalizeDarkTheme(value);
+  return darkTheme ? { darkTheme } : {};
+}
+
 function normalizeSettings(settings) {
   const validDefaultModes = allowedDefaultModes();
   const validRuleModes = allowedRuleModes();
@@ -268,6 +296,7 @@ function normalizeSettings(settings) {
     defaultMode: validDefaultModes.includes(settings.defaultMode) ? settings.defaultMode : MODE_FOLLOW_SYSTEM,
     darkTimeStart: normalizeTime(settings.darkTimeStart, '19:00'),
     darkTimeEnd: normalizeTime(settings.darkTimeEnd, '07:00'),
+    ...darkThemeField(settings?.darkTheme),
     siteRules: []
   };
 
@@ -278,7 +307,8 @@ function normalizeSettings(settings) {
         pattern: normalizePattern(rule.pattern),
         mode: validRuleModes.includes(rule.mode) ? rule.mode : MODE_FOLLOW_SYSTEM,
         enabled: rule.enabled !== false,
-        matchSubdomains: rule.matchSubdomains !== false
+        matchSubdomains: rule.matchSubdomains !== false,
+          ...darkThemeField(rule.darkTheme)
       }))
       .filter((rule) => rule.pattern);
   }
