@@ -79,6 +79,18 @@ for url in urls:
         assert len(page.get('h1'))==1
         canonical=next(a['href'] for a in page.get('link') if a.get('rel')=='canonical')
         assert canonical==url
+        if len(path.strip('/').split('/'))==2:
+            summaries=re.findall(r'<p class="blog-summary">(.*?)</p>',content,re.S)
+            assert summaries and len(summaries)==len([a for a in page.get('article') if 'subcard' in a.get('class','')])
+            lang=page.get('html')[0]['lang']
+            for summary in summaries:
+                count=len(re.findall(r'[\u4e00-\u9fff]',summary)) if lang=='zh-Hans' else len(re.sub(r'\s','',summary)) if lang=='ja' else len(summary.split())
+                assert count >= (200 if lang in ('zh-Hans','ja') else 150),(path,count)
+        else:
+            cta=content.split('<section class="blog-download">')[1].split('</section>',1)[0]
+            assert '</section></article></main>' in content
+            assert all(url in cta for url in ('apps.apple.com/','chromewebstore.google.com/','addons.mozilla.org/'))
+            assert APPLE_BADGES[page.get('html')[0]['lang']][0] in cta
         alternates=[a for a in page.get('link') if a.get('rel')=='alternate']
         assert alternates and any(a['href']==url for a in alternates)
         for a in alternates:

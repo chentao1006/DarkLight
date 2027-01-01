@@ -30,7 +30,8 @@
           "Illustration: one system preference can guide the normal browsing routine."
         ],
         "related": "More: make a single dark website light",
-        "summary": "Choose a browser-wide default that follows your system, and use individual Dark Light rules only for websites that need a different appearance."
+        "summary": "Choose a browser-wide default that follows your system, and use individual Dark Light rules only for websites that need a different appearance.",
+        "list_summary": "A browser that looks right under a bright desk lamp may be uncomfortable in a dark room later that evening. If your system already changes between light and dark appearance, you usually do not need separate schedules for every website. This article explains how Dark Light’s Follow System mode can serve as a useful default by responding to the appearance preference supplied by the browser. It then considers situations that warrant individual website rules, such as a dark-only dashboard that is difficult to read beside a bright window, or a portfolio whose original design should remain untouched. Using the current Chrome extension as the practical example, we walk through granting website access, selecting the default mode, opening the extension popup on a normal tab, and enabling a different appearance for that particular site. Enabled site rules take precedence over the default; browser-restricted pages may not permit these changes. Rather than maintaining exceptions for every familiar website, begin with a system-following default and reserve separate rules for the pages that genuinely need them."
       },
       "zh-Hans": {
         "title": "让网页跟随系统，什么时候还需要单独设置？",
@@ -59,7 +60,8 @@
           "功能示意：日常浏览由系统外观统一控制。"
         ],
         "related": "延伸阅读：仅让一个深色网站切换为浅色",
-        "summary": "让浏览器默认跟随系统外观，仅为少数需要不同显示效果的网站设置规则。"
+        "summary": "让浏览器默认跟随系统外观，仅为少数需要不同显示效果的网站设置规则。",
+        "list_summary": "早晨在阳光明亮的桌前看网页，晚上又在光线较暗的房间继续使用浏览器，如果系统已经设置为自动切换深浅外观，每个网站其实没有必要再配置一套时间。暗光的“跟随系统外观”可以作为日常浏览的默认设置，读取浏览器提供的深浅色偏好并随之调整。本文进一步讨论了什么时候才值得建立单站规则，例如白天不易阅读的深色仪表盘可以单独设为“强制浅色”，需要核对配色的作品页面则可以选择“维持网站设计”。以当前 Chrome 扩展为例，文章解释了如何允许扩展访问正常网页、设置默认模式、为目标网站保存并启用例外，以及为什么受浏览器限制的页面可能无法使用扩展。最实用的习惯不是让所有网页都拥有独立规则，而是选择一个可靠的默认值，再处理少数确实需要不同外观的页面。"
       },
       "de": {
         "title": "Wann eine Darstellungseinstellung genügt",
@@ -88,7 +90,8 @@
           "Illustration: Die Systemeinstellung steuert die normale Darstellung."
         ],
         "related": "Weiterlesen: Heller Modus für eine einzelne dunkle Website",
-        "summary": "Mit dem Systemdesign als Standard und gezielten Ausnahmen für einzelne Websites bleiben Dark-Light-Regeln einfach."
+        "summary": "Mit dem Systemdesign als Standard und gezielten Ausnahmen für einzelne Websites bleiben Dark-Light-Regeln einfach.",
+        "list_summary": "Am hellen Schreibtisch am Morgen und im dunkleren Zimmer am Abend kann dieselbe Website sehr unterschiedlich wirken. Wenn das Betriebssystem bereits automatisch zwischen hellem und dunklem Erscheinungsbild wechselt, ist es meist nicht sinnvoll, für jede Website einen eigenen Zeitplan anzulegen. Dieser Artikel erläutert, wie der Systemmodus von Dark Light als Standard die vom Browser gemeldete Einstellung übernimmt und auf Änderungen reagiert. Anschließend geht es um gezielte Ausnahmen: Ein dunkles Dashboard lässt sich bei Tageslicht beispielsweise auf hell umstellen; bei einem Designportfolio kann man stattdessen das ursprüngliche Website-Design beibehalten. Anhand der aktuellen Chrome-Erweiterung zeigt der Beitrag, wie man den Zugriff auf eine normale Website erlaubt, den Standardmodus festlegt und im Erweiterungsfenster eine individuelle Regel für die betreffende Seite aktiviert. Nur aktive Regeln haben Vorrang vor dem Standard. Auf durch den Browser geschützten Seiten sind solche Änderungen möglicherweise nicht möglich. Die sinnvollste Vorgehensweise besteht darin, zunächst eine passende Standardeinstellung zu wählen und nur dort eine zusätzliche Regel einzurichten, wo die Darstellung tatsächlich davon abweichen muss."
       },
       "ja": {
         "title": "システム設定に合わせるだけで十分なとき、個別設定が必要なとき",
@@ -117,7 +120,8 @@
           "機能のイメージ：普段の閲覧はシステムの外観に合わせます。"
         ],
         "related": "関連記事：特定のダークサイトをライト表示にする",
-        "summary": "システムの外観を既定にして、必要なサイトだけ個別に表示を設定する方法。"
+        "summary": "システムの外観を既定にして、必要なサイトだけ個別に表示を設定する方法。",
+        "list_summary": "朝は明るい机でウェブページを開き、夜は暗い部屋で同じブラウザーを使う場面を考えてみましょう。システムがすでに明暗の表示を自動で切り替えるなら、すべてのサイトに別々のスケジュールを設定する必要はありません。この記事では Dark Light のシステム外観に従うモードを普段の既定値にする方法と、例外を設定するのが役立つケースを紹介します。たとえば昼間に見づらい暗色のダッシュボードだけ明るく表示したり、デザインを確認するページだけ元の外観を維持したりできます。現在の Chrome 拡張機能を例に、通常のウェブページへのアクセスを許可し、既定モードとサイト固有のルールを設定する手順を説明します。有効にした個別ルールが既定設定より優先され、ブラウザーで保護されているページでは変更できない場合もあります。まず普段の設定を一つ選び、本当に必要なサイトだけに例外を追加すると、管理の負担を減らせます。"
       }
     }
   }
