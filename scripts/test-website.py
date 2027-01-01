@@ -64,7 +64,7 @@ for path in paths:
     assert ('location.replace' in content)==(path=='/')
 ns={'s':'http://www.sitemaps.org/schemas/sitemap/0.9'}
 urls=[el.text for el in ET.fromstring(get('/sitemap.xml')).findall('.//s:loc',ns)]
-assert len(urls)==29 and len(set(urls))==len(urls) and HOST+'/en/' not in urls
+assert len(urls)==29+sum(len(p['locales']) for p in json.loads((ROOT/'scripts/blog-posts.json').read_text())) and len(set(urls))==len(urls) and HOST+'/en/' not in urls
 for url in urls:
     path=urlparse(url).path
     content=get(path).decode()
@@ -79,7 +79,11 @@ for url in urls:
         assert len(page.get('h1'))==1
         canonical=next(a['href'] for a in page.get('link') if a.get('rel')=='canonical')
         assert canonical==url
-        assert len([a for a in page.get('link') if a.get('rel')=='alternate'])==4
+        alternates=[a for a in page.get('link') if a.get('rel')=='alternate']
+        assert alternates and any(a['href']==url for a in alternates)
+        for a in alternates:
+            peer=Page(get(urlparse(a['href']).path).decode())
+            assert any(b.get('rel')=='alternate' and b.get('href')==url for b in peer.get('link'))
         for name in ('a','img','link'):
             for attrs in page.get(name):
                 href=attrs.get('src' if name=='img' else 'href','')
@@ -87,4 +91,4 @@ for url in urls:
 
 assert b'Sitemap: https://darklight.ct106.com/sitemap.xml' in get('/robots.txt')
 server.shutdown()
-print('PASS: 8 homepage URLs, all sitemap endpoints (29), linked assets and internal routes, metadata, canonical/alternate, language routing, and build idempotence')
+print(f'PASS: 8 homepage URLs, all sitemap endpoints ({len(urls)}), linked assets and internal routes, metadata, canonical/alternate, language routing, and build idempotence')

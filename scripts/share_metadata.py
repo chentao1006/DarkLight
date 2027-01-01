@@ -117,7 +117,11 @@ def with_share_metadata(page, path):
     elif path.startswith('/guides/'):
         title, summary = COPY[lang][1 if path.count('/') == 3 else 2]
     elif path.startswith('/blog/'):
-        title, summary = BLOG[lang][0 if path.count('/') == 3 else 1]
+        if path.count('/') == 3 or path.endswith('/dark-mode-original-design/'):
+            title, summary = BLOG[lang][0 if path.count('/') == 3 else 1]
+        else:
+            title = brand + ' – ' + parsed.title.removesuffix(' – Dark Light')
+            summary = parsed.description or parsed.title
     else:
         title, summary = COPY[lang][0]
     # Keep existing home SEO copy, but give each guide/blog page a meaningful search summary.
