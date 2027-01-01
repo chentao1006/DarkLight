@@ -3,3 +3,22 @@
 .blog-main .subcard + .subcard{margin-top:16px}
 
 .blog-summary{line-height:1.75;overflow-wrap:anywhere}.blog-download{margin-top:2.5rem;padding:clamp(16px,3vw,26px);border:1px solid var(--line,#aab5c2);border-radius:16px}.blog-download h2{margin:0 0 .5rem}.blog-download p{margin:0 0 1rem}.blog-download .store-actions{margin:0}
+
+/* Shared product-blog layout, with Dark Light's existing theme tokens. */
+.blog-main{width:min(880px,calc(100% - 40px));max-width:880px;padding:48px 0 64px}
+.blog-main h1{font-size:clamp(2rem,4vw,2.75rem);line-height:1.2;margin:0 0 24px}
+.blog-main.blog-index .subcard{display:block;padding:24px;border:1px solid var(--line);border-radius:16px;background:var(--paper);min-width:0}
+.blog-index .subcard h2{font-size:22px;line-height:1.35;letter-spacing:-.02em;margin:6px 0 12px;overflow-wrap:anywhere}
+.blog-index .subcard h2 a{color:var(--ink);text-decoration:none}
+.blog-index .subcard:hover h2 a{color:var(--accent)}
+.blog-date{display:block;font-size:13px;line-height:1.5;white-space:nowrap;color:var(--muted);font-variant-numeric:tabular-nums}
+.blog-index .blog-summary{display:block;margin:0;font-size:16px;line-height:1.75;max-width:none;color:var(--muted)}
+.blog-main.blog-detail>article{max-width:740px;margin:0 auto}
+.blog-detail .eyebrow{line-height:1.55;margin:0 0 12px}
+.blog-detail .eyebrow time{white-space:nowrap}
+.blog-detail .section{padding:24px 0 0;margin:0}
+.blog-download{padding:24px;border-radius:16px;background:var(--paper)}
+.blog-download h2{font-size:22px;margin:0 0 8px}
+.blog-download .store-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center}
+.topbar nav>a[aria-current=page]{color:var(--accent)}
+@media(max-width:600px){.blog-main{width:calc(100% - 32px);padding:28px 0 48px}.blog-main.blog-index .subcard,.blog-download{padding:16px}.blog-index .subcard h2{font-size:20px}.blog-main h1{margin-bottom:20px}}
