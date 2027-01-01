@@ -120,7 +120,7 @@ def with_share_metadata(page, path):
         if path.count('/') == 3 or path.endswith('/dark-mode-original-design/'):
             title, summary = BLOG[lang][0 if path.count('/') == 3 else 1]
         else:
-            title = brand + ' – ' + parsed.title.removesuffix(' – Dark Light')
+            title = brand + ' – ' + parsed.title.removesuffix(' – '+brand).removesuffix(' – Dark Light')
             summary = parsed.description or parsed.title
     else:
         title, summary = COPY[lang][0]
