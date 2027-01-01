@@ -22,3 +22,14 @@
 .blog-download .store-actions{display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center}
 .topbar nav>a[aria-current=page]{color:var(--accent)}
 @media(max-width:600px){.blog-main{width:calc(100% - 32px);padding:28px 0 48px}.blog-main.blog-index .subcard,.blog-download{padding:16px}.blog-index .subcard h2{font-size:20px}.blog-main h1{margin-bottom:20px}}
+.blog-detail .section h2{font-size:18px;line-height:1.5;letter-spacing:0;margin:0 0 8px}
+.blog-detail .section p{margin:0;font-size:15px}
+@media(max-width:600px){
+  .topbar{min-height:64px;flex-wrap:nowrap;gap:8px}
+  .topbar .wordmark{font-size:15px;gap:6px;white-space:nowrap}
+  .topbar .wordmark img{width:32px;height:32px}
+  .topbar nav{width:auto;gap:12px;justify-content:flex-end;flex-wrap:nowrap;font-size:13px}
+  .topbar nav>a[href*="#features"],.topbar nav>a[href*="#install"]{display:none}
+  .topbar nav>a{white-space:nowrap}
+  .topbar .language summary{font-size:13px}
+}
