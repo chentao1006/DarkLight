@@ -78,7 +78,16 @@ tree=ET.Element('{'+ns+'}urlset')
 urls=[HOST+path for path in PATHS.values()]
 urls += [HOST+'/'+str(file.relative_to(ROOT).parent)+'/' for file in sorted((ROOT/'guides').glob('**/index.html'))]
 urls += [HOST+'/'+str(file.relative_to(ROOT).parent)+'/' for file in sorted((ROOT/'blog').glob('**/index.html'))]
+blog_dates={}
+for post in json.loads(Path(__file__).with_name('blog-posts.json').read_text()):
+    for lang in post['locales']:
+        blog=HOST+'/blog/'+lang.lower()+'/'
+        blog_dates[blog+post['slug']+'/']=post['date']
+        blog_dates[blog]=max(blog_dates.get(blog,''),post['date'])
 for url in urls:
-    ET.SubElement(ET.SubElement(tree,'{'+ns+'}url'),'{'+ns+'}loc').text=url
+    entry=ET.SubElement(tree,'{'+ns+'}url')
+    ET.SubElement(entry,'{'+ns+'}loc').text=url
+    if url in blog_dates:
+        ET.SubElement(entry,'{'+ns+'}lastmod').text=blog_dates[url]
 ET.indent(tree,space='  ')
 ET.ElementTree(tree).write(ROOT/'sitemap.xml',encoding='utf-8',xml_declaration=True)

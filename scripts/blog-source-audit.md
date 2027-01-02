@@ -14,3 +14,6 @@ Chrome Web Store and Firefox Add-ons both list public 1.2.8 (2026-12-23), App St
 ## 2027-01-01 — when-one-appearance-setting-is-enough
 
 Public Chrome 1.2.14 (confirmed Jan 1). Source tag v1.2.14: `chromium/manifest.json` version; `chromium/popup.js` default and enabled site-rule handlers, `renderSiteRule`; `chromium/options.html` default/site rule options; `chromium/_locales/{en,zh_CN}/messages.json` actual UI labels; `chromium/content.js` `resolveEffectiveAppearance`, `resolveRule`, `setupSystemAppearanceListener`. No health benefit, universal website compatibility, unreleased Mac/iOS feature, payment or user-experience claims. The two-panel schematic represents appearance preference, not a screenshot.
+
+
+2027-01-02 / back-up-browser-appearance-rules — public Chrome v1.2.14, manifest, chromium/options.html (Site Rules / Import Rules / Export Rules), chromium/options.js exportRules, parseRuleBackup, chooseImportStrategy, mergeRuleBackup, importRules; chromium/_locales/{en,zh_CN}/messages.json exact labels. Only Chrome; no Apple/Premium claims. Local file includes domain rules, not browsing history or credentials. Diagram conceptual.

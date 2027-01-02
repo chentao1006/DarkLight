@@ -124,5 +124,71 @@
         "list_summary": "朝は明るい机でウェブページを開き、夜は暗い部屋で同じブラウザーを使う場面を考えてみましょう。システムがすでに明暗の表示を自動で切り替えるなら、すべてのサイトに別々のスケジュールを設定する必要はありません。この記事では Dark Light のシステム外観に従うモードを普段の既定値にする方法と、例外を設定するのが役立つケースを紹介します。たとえば昼間に見づらい暗色のダッシュボードだけ明るく表示したり、デザインを確認するページだけ元の外観を維持したりできます。現在の Chrome 拡張機能を例に、通常のウェブページへのアクセスを許可し、既定モードとサイト固有のルールを設定する手順を説明します。有効にした個別ルールが既定設定より優先され、ブラウザーで保護されているページでは変更できない場合もあります。まず普段の設定を一つ選び、本当に必要なサイトだけに例外を追加すると、管理の負担を減らせます。"
       }
     }
+  },
+  {
+    "slug": "back-up-browser-appearance-rules",
+    "date": "2027-01-02",
+    "locales": {
+      "zh-Hans": {
+        "title": "换 Chrome 配置前，先备份外观规则",
+        "intro": "暗光（Dark Light）可以为网站设定不同的深浅外观。重装 Chrome 或整理浏览器配置之前，先保留一份自己的规则，比事后凭记忆重建更省事。",
+        "summary": "Chrome 版暗光可导出和导入网站规则；了解三种导入策略，避免覆盖已有设置。",
+        "sections": [
+          [
+            "备份的不是网页内容",
+            "如果为常用网站分别设置了深色、浅色或跟随系统的外观，换一份浏览器配置时不想从头设置。在 Chrome 版暗光的设置页，“网站规则”区域提供“导出规则”按钮，会保存名为 dark-light-rules.json 的 JSON 文件。它保存的是暗光设置和域名规则，不是网页内容、浏览历史或账号密码。域名本身可能透露使用习惯，建议自行妥善保管。"
+          ],
+          [
+            "导入前先想好如何处理同名域名",
+            "点击“导入规则”并选择有效的暗光 JSON 文件，界面会显示文件内规则总数及与现有域名匹配的数量。若只想补充缺少的网站，选择“仅添加新域名，保留已有规则”；若想将相同域名的设置也更新为备份版本，就选择“添加新域名，同域名使用导入的规则”。"
+          ],
+          [
+            "全部替换是另一件事",
+            "第三种策略“全部替换，包括网站规则、默认模式和深色时段”适合希望以备份重建整套配置的人。前两种合并策略保留当前默认模式和深色时段；全部替换会重新应用备份设置。建议先导出一份当前配置，再操作替换。"
+          ],
+          [
+            "检查结果，不必追求一次完成",
+            "导入后返回网站规则列表，检查常用域名的模式和启用状态，再打开一个普通网站确认实际外观。无效文件会被拒绝，存储失败也会提示；浏览器限制页面仍可能不能使用扩展。本篇讲的是 Chrome 公开版的本地备份流程，并不承诺不同平台或不同版本的备份格式互通。"
+          ]
+        ],
+        "diagram": [
+          "原有规则 · 保留现状",
+          "备份规则 · 按需合并",
+          "流程示意：选择合并或替换，而不是复制浏览历史。"
+        ],
+        "related": "延伸阅读：对单独网站使用浅色模式",
+        "list_summary": "浏览器重新安装、配置迁移或者大幅调整外观规则时，最容易遗漏的是那些平时不太显眼、却已经设置好的网站例外。Chrome 版暗光的设置页提供规则导出和导入功能，可以先把暗光配置保存成 JSON 文件，再决定如何恢复。本文具体解释导入时的三种策略：仅添加缺少的域名并保留现有规则、添加新域名且更新同名规则，以及连同默认模式和深色时段一起全部替换。前两种适合已有一套正在使用的配置，第三种则更像重新采用备份中的整套设置。我们也说明备份文件包含什么、为什么域名列表值得妥善保管，以及导入之后应如何检查规则是否启用和常用网页外观是否符合预期。它不是浏览历史或密码备份，也不保证与其他平台、其他版本的格式兼容。"
+      },
+      "en": {
+        "title": "Back up Dark Light rules before changing profiles",
+        "intro": "Dark Light lets you give websites different light and dark appearances. Before reinstalling Chrome or reorganizing a browser profile, save your rules instead of rebuilding them from memory.",
+        "summary": "Export and import appearance rules in Dark Light for Chrome, and choose a merge strategy that protects your current settings.",
+        "sections": [
+          [
+            "Back up settings, not webpage content",
+            "If you keep a set of exceptions for frequently used sites, replacing a browser profile can mean recreating them one by one. In the Chrome extension’s settings, the Site Rules section contains Export Rules, which saves dark-light-rules.json. The file contains Dark Light settings and domain rules, not page content, browsing history or passwords. Keep it somewhere appropriate because the domain names themselves can reveal interests."
+          ],
+          [
+            "Decide how duplicates should be handled",
+            "Select Import Rules and choose a valid Dark Light JSON file. The dialog reports how many rules are present and how many domains match existing rules. Add new domains only keeps current rules. Add new domains and update matching rules uses the imported version for matching domains while adding any new ones."
+          ],
+          [
+            "Replacing everything is a different decision",
+            "Replace all rules, the default mode and the dark time range is the third strategy. The two merge strategies retain the current default settings and dark hours; replacing applies the imported configuration. Export a fresh copy of your existing configuration before choosing replacement if you might want to return to it."
+          ],
+          [
+            "Check the result rather than assuming it worked",
+            "After importing, review the modes and enabled states in the rules list, then open an ordinary website to check its appearance. Invalid files are rejected and storage failures produce an error message. Browser-restricted pages may still prevent the extension from running. This article describes the released Chrome extension; it does not promise compatibility across platforms or different backup formats."
+          ]
+        ],
+        "diagram": [
+          "Existing rules · keep",
+          "Backup rules · merge as needed",
+          "Illustration: choose how to merge or replace rules, not copy browser history."
+        ],
+        "related": "More: force light mode on a single website",
+        "list_summary": "A carefully chosen website appearance rule is easy to forget until you lose it. If you reinstall Chrome, reorganize a browser profile, or simply want to experiment with a different set of rules, exporting your current Dark Light configuration can help you avoid rebuilding every exception by hand. This article explains the Chrome extension’s Export Rules and Import Rules options, what the JSON backup contains, and why you should keep the file somewhere appropriate. The useful detail is the choice you have when importing: add only unfamiliar domains and keep the current rules, add domains while updating matching rules, or replace the entire configuration including the default mode and dark hours. The first two approaches are useful when you already have a working setup; the third is intended for applying the saved configuration instead. We also explain what to check after an import and why a backup of appearance settings is not a backup of passwords or browsing history. The instructions concern the released Chrome extension, not undocumented compatibility with other platforms or formats."
+      }
+    }
   }
 ]
